@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARSTINLA BOQ ตกแต่งภายใน — งานปรับปรุงและตกแต่งภายใน</title>
+<meta name="description" content="ทำ BOQ งานปรับปรุงและตกแต่งภายใน 6 หมวด แยกค่าวัสดุ ค่าแรง คิด Factor F และ VAT ส่งออก Excel ภาษาไทยแยกชีตตามหมวด หรือพิมพ์เป็น PDF">
+<meta name="theme-color" content="#171816">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="../shared/pwa-install.css">
+<style>html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<style>
+/* ARSTINLA app system — warm paper ground, charcoal ink, brick-orange brand. Same tokens as ARSTINLA BOQ (บ้าน) */
+:root{
+  --bg:#EFEDE8; --paper:#FFFFFF; --ink:#1E1F1C; --muted:#67665F; --line:#D5D2CA; --line2:#E7E4DD;
+  --accent:#A65335; --accent-soft:#F4E5DC; --red:#9A3B2A;
+  --f-display:"Space Grotesk","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",Tahoma,"Leelawadee UI",system-ui,sans-serif;
+  --f-num:"Space Grotesk","IBM Plex Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#161714; --paper:#212220; --ink:#ECEAE4; --muted:#A3A198; --line:#3A3B37; --line2:#2C2D2A;
+  --accent:#E09A76; --accent-soft:#3A271D; --red:#F0907C; color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(22px,3.2vw,30px);font-weight:700}
+h2{font-size:17px;font-weight:600}
+h3{font-size:14.5px;font-weight:600}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-family:var(--f-num);font-weight:600}
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:66ch}
+.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper);font-weight:600}
+.btn.small{padding:4px 9px;font-size:13px}
+.btn.ghost{border-style:dashed;background:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 14px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted);min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:6px 8px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:34px;line-height:1.4}
+input[type=number]{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 14px}
+.tab{font:inherit;background:none;border:0;border-bottom:3px solid transparent;padding:8px 10px;cursor:pointer;color:var(--muted);font-weight:500}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--accent)}
+.tab .n{font-family:var(--f-num);font-size:11px;color:var(--muted);margin-left:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;border:0;background:var(--paper);color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.hint{font-size:12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 6px;line-height:1}
+.x:hover{color:var(--red)}
+/* editor */
+.subsec{margin-top:16px}
+.subsec:first-child{margin-top:0}
+.subhead{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.subhead input{font-weight:600;font-family:var(--f-display);background:transparent;border-color:transparent;padding-left:4px}
+.subhead input:hover,.subhead input:focus{border-color:var(--line);background:var(--bg)}
+.subhead .code{font-family:var(--f-num);font-weight:600;color:var(--accent);white-space:nowrap}
+.items{min-width:780px}
+.items th{font-size:12px;color:var(--muted);font-weight:500;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line)}
+.items td{padding:4px 4px;border-bottom:1px solid var(--line2);vertical-align:top}
+.items td.code{font-family:var(--f-num);font-size:12px;color:var(--muted);padding-top:10px;white-space:nowrap}
+.items td.name{min-width:260px}
+.items td.qty{width:104px}
+.items td.unit{width:76px}
+.items td.pr{width:96px}
+.items td.amt{width:104px;padding-top:9px}
+.qtyw{display:flex;gap:3px}
+.calc{border:1px solid var(--line);background:var(--paper);border-radius:5px;cursor:pointer;padding:0 6px;color:var(--muted);font-size:13px}
+.calc:hover{border-color:var(--accent);color:var(--accent)}
+.subt td{font-weight:600;border-bottom:0;padding-top:8px}
+.adders{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* ledger */
+.ledger{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;flex-direction:column;gap:14px}
+.total{font-family:var(--f-num);font-size:28px;font-weight:500;letter-spacing:-.01em}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar .lbl{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.bar .track{height:6px;background:var(--line2);border-radius:3px;margin-top:3px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent);border-radius:3px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:13px}
+.kv span:nth-child(even){font-family:var(--f-num);text-align:right}
+.kv .g{font-weight:700;border-top:1px solid var(--line);padding-top:4px}
+.status{font-size:12.5px;color:var(--muted);min-height:1.2em}
+/* BOQ sheet */
+.boq{font-size:13px;min-width:900px}
+.boq th,.boq td{border:1px solid var(--line);padding:5px 7px}
+.boq thead th{background:var(--accent-soft);font-weight:600;font-size:12.5px;text-align:center}
+.boq tr.grp td{background:var(--bg);font-weight:600;font-family:var(--f-display)}
+.boq tr.sub td{font-weight:600}
+.boq tr.subt td,.boq tr.grpt td{font-weight:600}
+.boq tr.grand td{font-weight:700;background:var(--accent-soft)}
+.boq td.c{text-align:center}
+.sample{display:inline-block;font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:2px 8px;font-weight:500}
+/* dialog */
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:18px;max-width:420px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(20,20,18,.45)}
+.res{display:grid;grid-template-columns:1fr auto auto;gap:6px 10px;align-items:center;margin-top:12px;font-size:13.5px}
+.res .num{font-size:15px}
+.pick{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin:10px 0}
+.pick button{text-align:left;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;padding:7px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.pick button:hover{border-color:var(--accent)}
+.pick .u{color:var(--muted);font-size:12px;white-space:nowrap}
+
+@media (max-width:640px){
+  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .tab{white-space:nowrap}
+  .items{min-width:0}
+  .items thead{display:none}
+  .items tbody,.items tr{display:block}
+  .items tr[data-si]{display:grid;grid-template-columns:1fr 1fr 28px;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .items tr[data-si] td{border:0;padding:0;width:auto!important;min-width:0}
+  .items td.code{grid-column:1/3;padding:0}
+  .items td.name{grid-column:1/4;grid-row:2;min-width:0}
+  .items td.qty{grid-column:1;grid-row:3}
+  .items td.unit{grid-column:2;grid-row:3}
+  .items td.pr{grid-row:4}
+  .items td.pr:nth-of-type(5){grid-column:1}.items td.pr:nth-of-type(6){grid-column:2}
+  .items td.amt{grid-column:1/3;grid-row:5;text-align:left;padding:0}
+  .items tr[data-si] td:last-child{grid-column:3;grid-row:1}
+  .items td.qty::before,.items td.unit::before,.items td.pr::before,.items td.amt::before{display:block;font-size:11.5px;color:var(--muted);font-family:var(--f-body)}
+  .items td.qty::before{content:"จำนวน"}.items td.unit::before{content:"หน่วย"}
+  .items td.pr:nth-of-type(5)::before{content:"ค่าวัสดุ/หน่วย"}.items td.pr:nth-of-type(6)::before{content:"ค่าแรง/หน่วย"}
+  .items td.amt::before{content:"รวม (บาท)";display:inline;margin-right:8px}
+  .items tr.subt{display:flex;justify-content:space-between;padding-top:8px}
+  .items tr.subt td{border:0;padding:0}
+  .items tr.subt td:first-child,.items tr.subt td:last-child{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.bar .fill{transition:width .25s}}
+@media print{
+  body{background:#fff;padding:0;font-size:11px}
+  .noprint,.layout,header.top .row,.arstinla-pwa-install,.arstinla-pwa-note{display:none!important}
+  .panel{border:0;padding:0}
+  .boq{min-width:0;font-size:10.5px}
+  .boq th,.boq td{padding:3px 5px;border-color:#999}
+  .printhead{display:block!important}
+  @page{size:A4 landscape;margin:10mm}
+}
+.printhead{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow"><a href="/" style="color:inherit;text-decoration:none">ARSTINLA</a> · เครื่องมือประมาณราคา</div>
+      <h1>BOQ งานปรับปรุงและตกแต่งภายใน</h1>
+      <p>เลือกแม่แบบ ใส่จำนวนตามแบบ แยกค่าวัสดุกับค่าแรง ระบบรวมราคาแต่ละหมวด คิด Factor F และ VAT ให้ แล้วส่งออก Excel ภาษาไทยแยกชีตตามหมวด หรือพิมพ์เป็น PDF</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="btnPrint" type="button">พิมพ์ / PDF</button>
+      <button class="btn primary" id="btnExport" type="button">ส่งออก Excel</button>
+    </div>
+  </header>
+
+  <section class="panel noprint">
+    <div class="row" style="margin-bottom:10px">
+      <h2>ข้อมูลโครงการ</h2>
+      <span class="sample" id="sampleTag" hidden>ตัวอย่าง: ราคาตั้งต้นเป็นราคาประมาณการ แก้ได้ทุกช่อง</span>
+    </div>
+    <div class="fields">
+      <label class="f">ชื่องาน<input data-p="title"></label>
+      <label class="f">โครงการ / ลูกค้า<input data-p="client"></label>
+      <label class="f">สถานที่ / สาขา<input data-p="location"></label>
+      <label class="f">ผู้เสนอราคา<input data-p="by"></label>
+      <label class="f" title="ค่าดำเนินการและกำไร">Factor F ค่าดำเนินการ+กำไร (%)<input data-s="factor" type="number" step="0.5" min="0" inputmode="decimal"></label>
+      <label class="f" style="justify-content:flex-end"><span class="chk"><input data-s="vat" type="checkbox"> คิด VAT 7%</span></label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <span class="hint">แม่แบบ</span>
+      <div class="seg" id="segTpl"><button type="button" data-t="commercial">พาณิชย์ / ออฟฟิศ</button><button type="button" data-t="residential">บ้าน / คอนโด</button></div>
+      <span class="sp"></span>
+      <button class="btn small" id="btnSavePrices" type="button" title="จำราคาต่อหน่วยของรายการทั้งหมดไว้ในเครื่องนี้ ใช้กับงานถัดไป">จำราคาของฉัน</button>
+      <button class="btn small" id="btnBackup" type="button">บันทึกไฟล์งาน</button>
+      <button class="btn small" id="btnRestore" type="button">เปิดไฟล์งาน</button>
+      <input type="file" id="fileRestore" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="panel" style="min-width:0">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="tabBody"></div>
+    </section>
+
+    <aside class="ledger">
+      <div class="panel">
+        <div class="eyebrow">ราคารวมทั้งสิ้น</div>
+        <div class="total" id="sumTotal">0</div>
+        <div class="kv" id="sumKv" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow" style="margin-bottom:10px">แยกตามหมวด</div>
+        <div class="bars" id="sumBars"></div>
+      </div>
+      <div class="panel">
+        <button class="btn primary" id="btnExport2" type="button" style="width:100%">ส่งออก BOQ เป็น Excel (.xlsx)</button>
+        <div class="status" id="status" style="margin-top:8px"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel">
+    <div class="printhead" id="printHead"></div>
+    <div class="row noprint" style="margin-bottom:10px"><h2>บัญชีแสดงปริมาณวัสดุและราคา (BOQ)</h2><span class="sp"></span><span class="hint">แสดงเฉพาะรายการที่มีจำนวน · หน่วยเงิน: บาท</span></div>
+    <div class="scroll"><table class="boq" id="boq"></table></div>
+    <p class="hint" style="margin:10px 0 0">ราคาต่อหน่วยตั้งต้นเป็นราคาประมาณการเบื้องต้น (กรุงเทพฯ และปริมณฑล) ควรปรับตามสเปกในแบบ ราคาวัสดุ และค่าแรงในพื้นที่จริง · ปริมาณต้องถอดจากแบบก่อสร้าง</p>
+  </section>
+</div>
+
+<dialog id="dlgCalc">
+  <form method="dialog">
+    <h3>ตัวช่วยคิดปริมาณจากขนาดห้อง</h3>
+    <p class="hint" id="calcFor" style="margin:4px 0 10px"></p>
+    <div class="fields" style="grid-template-columns:repeat(2,1fr)">
+      <label class="f">กว้าง (ม.)<input id="cW" type="number" step="0.05" min="0" inputmode="decimal"></label>
+      <label class="f">ยาว (ม.)<input id="cL" type="number" step="0.05" min="0" inputmode="decimal"></label>
+      <label class="f">สูงฝ้า (ม.)<input id="cH" type="number" step="0.05" min="0" inputmode="decimal"></label>
+      <label class="f">หักช่องเปิด (ตร.ม.)<input id="cO" type="number" step="0.1" min="0" inputmode="decimal"></label>
+      <label class="f">จำนวนห้อง<input id="cN" type="number" step="1" min="1" inputmode="numeric"></label>
+      <label class="f">เผื่อเสียหาย (%)<input id="cWaste" type="number" step="1" min="0" inputmode="decimal"></label>
+    </div>
+    <div class="res" id="calcRes"></div>
+    <div class="row" style="margin-top:14px"><label class="chk"><input type="checkbox" id="cAdd"> บวกเพิ่มจากจำนวนเดิม</label><span class="sp"></span><button class="btn" value="cancel">ปิด</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgPick">
+  <form method="dialog">
+    <h3>เพิ่มรายการจากคลัง</h3>
+    <input id="pickQ" placeholder="ค้นหา เช่น ยิปซัม, กระเบื้อง, ตู้" style="margin-top:10px">
+    <div class="pick" id="pickList"></div>
+    <div class="row"><span class="hint">กดรายการเพื่อเพิ่มเข้าหัวข้อนี้</span><span class="sp"></span><button class="btn" value="cancel">ปิด</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+/* ---------- คลังรายการ: [รหัสแบบ+ชื่อ, หน่วย, ค่าวัสดุ/หน่วย, ค่าแรง/หน่วย] ราคาประมาณการ ---------- */
+const I=(name,unit,mat,lab)=>({name,unit,mat,lab});
+const TPL={
+commercial:{label:"อาคารพาณิชย์ / สาขา / ออฟฟิศ",groups:[
+ {name:"งานปรับปรุงโครงสร้าง (งานรื้อถอนและซ่อมแซม)",short:"รื้อถอน",subs:[
+  {name:"งานรื้อถอน",items:[
+   I("รื้อถอนสุขภัณฑ์เดิม","ชุด",0,500),I("รื้อถอนพื้นผิวเดิม","ตร.ม.",0,120),I("รื้อถอนผนังเดิม","ตร.ม.",0,180),
+   I("รื้อถอนฝ้าเพดานเดิม","ตร.ม.",0,60),I("รื้อถอนประตู-หน้าต่าง","ชุด",0,400),I("รื้อถอนประตูม้วน","ชุด",0,1500),
+   I("ขนย้ายเศษวัสดุทิ้งนอกพื้นที่","เที่ยว",0,2500)]},
+  {name:"งานซ่อมแซมและปรับปรุงโครงสร้าง",items:[
+   I("ปรับสภาพพื้นเดิม","ตร.ม.",50,80),I("ซ่อมแซมพื้นด้วย Grouting","ตร.ม.",350,250),I("ตัดโครงสร้างพื้น","ตร.ม.",0,1200),
+   I("เจาะพื้นช่องชาร์ป","ตร.ม.",0,2500),I("วางคานเหล็กรูปพรรณ","ม.",1800,700),I("ปรับปรุงบันไดและราวบันได","ตร.ม.",2500,1200),
+   I("ปรับปรุงโครงหลังคา","ตร.ม.",650,250),I("ประตูเหล็กดัด","ตร.ม.",2800,600),I("หน้าต่างและช่องแสง","ตร.ม.",2500,500),
+   I("ปรับสภาพผิวพื้นคอนกรีต + น้ำยา","ตร.ม.",120,80),I("ระบบกันซึมพื้นห้องน้ำ","ตร.ม.",280,150)]}]},
+ {name:"งานตกแต่งภายในและภายนอก (งานสถาปัตย์)",short:"สถาปัตย์",subs:[
+  {name:"งานผนัง",items:[
+   I("ผนังเดิม ซ่อมแซม ทำความสะอาด","ตร.ม.",40,60),
+   I("ผ1 ผนังยิปซัมบอร์ด 12 มม. กรุ 2 ด้าน โครงเคร่าเหล็กชุบสังกะสี ฉาบรอยต่อ","ตร.ม.",520,250),
+   I("ผ1/2 ผนังยิปซัมบอร์ด 12 มม. กรุ 1 ด้าน โครงเคร่าเหล็กชุบสังกะสี","ตร.ม.",360,180),
+   I("ผ2 ผนังโครงไม้ยางอบน้ำยา กรุไม้อัด 6+4 มม. ปิดผิวลามิเนต","ตร.ม.",1100,450),
+   I("ผ4 ผนังก่ออิฐทนไฟ 2 ชั้น ตรงกลางกรุแผ่นเหล็ก 2.3 มม. ฉาบปูนเรียบ","ตร.ม.",2600,900),
+   I("ผ5 ผนังก่ออิฐมวลเบา 75 มม. ฉาบปูนเรียบ","ตร.ม.",420,330),
+   I("ผ5/1 ผนังก่ออิฐมวลเบา 75 มม. กรุกระเบื้อง","ตร.ม.",650,450),
+   I("ผ6 ผนังกระจกใส Tempered 12 มม.","ตร.ม.",2800,600),
+   I("ผ7 ผนังกระจกใส 10 มม. วงกบอลูมิเนียม","ตร.ม.",2200,500),
+   I("ผ9 ผนังอลูมิเนียมคอมโพสิต 4 มม.","ตร.ม.",1500,600),
+   I("บัวผนังอลูมิเนียม 100 มม.","ม.",180,60),I("บัวพื้นยาง","ม.",60,30)]},
+  {name:"งานพื้น",items:[
+   I("พื้นเดิม ซ่อมแซม ทำความสะอาด","ตร.ม.",30,50),I("ปูนทรายปรับระดับ","ตร.ม.",120,120),
+   I("พ1 กระเบื้องแกรนิตโต้ 60×60 ซม.","ตร.ม.",450,250),I("พ2 กระเบื้องลายหิน 60×60 ซม.","ตร.ม.",400,250),
+   I("พ4 พื้นขัดมัน","ตร.ม.",60,120),I("พ6 กระเบื้องห้องน้ำ 30×30 ซม. กันลื่น","ตร.ม.",350,250),
+   I("พ7 พื้นทำระบบกันซึม","ตร.ม.",280,150),I("พื้นไวนิล / SPC 5 มม.","ตร.ม.",550,120)]},
+  {name:"งานฝ้าเพดาน",items:[
+   I("ฝ้าเพดานเดิม ซ่อมแซม ทาสีใหม่","ตร.ม.",40,60),
+   I("ฝ1 ฝ้ายิปซัมบอร์ด 9 มม. ฉาบเรียบ โครงเคร่าเหล็กชุบสังกะสี","ตร.ม.",300,200),
+   I("ฝ2 ฝ้า T-Bar 60×60 ซม. แผ่นยิปซัม 9 มม.","ตร.ม.",280,120),
+   I("ฝ2/1 ฝ้า T-Bar 60×60 ซม. แผ่นยิปซัมทนความชื้น 9 มม.","ตร.ม.",330,120),
+   I("ฝ3 ฝ้าอลูมิเนียม","ตร.ม.",1100,300),I("ฝ้าหลืบซ่อนไฟ (ไม่รวมไฟ)","ม.",350,250)]},
+  {name:"งานประตู-หน้าต่าง",items:[
+   I("ประตูเดิม ซ่อมแซม ทาสีใหม่","ชุด",600,600),
+   I("D1 ประตูกระจกบานเปลือย Tempered 12 มม. พร้อมโช้คอัพฝังพื้น","ชุด",18000,2500),
+   I("D2 ประตูบานไม้ HDF พร้อมวงกบและอุปกรณ์","ชุด",6500,1500),
+   I("D3 ประตู UPVC ห้องน้ำ พร้อมวงกบและอุปกรณ์","ชุด",3800,1000),
+   I("ประตูบานเลื่อนโพลีคาร์บอเนต พร้อมชุดอุปกรณ์","ชุด",6000,1500),
+   I("หน้าต่างเดิม ซ่อมแซม ทาสีใหม่","ชุด",500,500),
+   I("W หน้าต่างอลูมิเนียม กระจก 6 มม.","ตร.ม.",3000,500)]},
+  {name:"งานทาสี",items:[
+   I("ทาสีผนังภายนอก","ตร.ม.",65,45),I("ทาสีผนังภายใน","ตร.ม.",45,40),I("ทาสีฝ้าเพดาน","ตร.ม.",45,45)]},
+  {name:"งานสุขภัณฑ์",items:[
+   I("โถส้วมชักโครก นั่งราบ ฟลัชแท็งก์","ชุด",5500,800),I("อ่างล้างหน้าฝังเคาน์เตอร์ พร้อมก๊อก","ชุด",3500,600),
+   I("โถปัสสาวะชาย พร้อมฟลัชวาล์ว","ชุด",6500,800),I("ที่ใส่กระดาษชำระ","ชุด",450,100),I("สายฉีดชำระ","ชุด",550,100),
+   I("กระจกเงา หนา 6 มม.","ตร.ม.",1500,300),I("เคาน์เตอร์ คสล. กรุแผ่นแกรนิต 20 มม.","ม.",6000,2000),
+   I("กล่องใส่สบู่","ชุด",350,80),I("ก๊อกน้ำล้างเท้า","ชุด",600,200),I("ตะแกรงกันกลิ่น","ชุด",250,100)]}]},
+ {name:"งานเฟอร์นิเจอร์ และป้าย",short:"เฟอร์นิเจอร์",subs:[
+  {name:"งานป้าย",items:[
+   I("ป้ายชื่อภายนอก กล่องไฟ / ตัวอักษรนูน","ชุด",35000,5000),I("ป้ายชื่อภายใน อะคริลิก","ชุด",3500,500),
+   I("ป้ายเคาน์เตอร์บริการ","ชุด",1500,200),I("ป้ายห้อง / ป้ายบอกทาง","ชุด",800,150),
+   I("โปสเตอร์ติดผนัง / บอร์ดประกาศ","ชุด",1800,200),I("Roof sign / Blade sign","ชุด",28000,5000)]},
+  {name:"งานเฟอร์นิเจอร์ Built-in",items:[
+   I("เคาน์เตอร์บริการ โครงไม้ ปิดลามิเนต ท็อปหิน","ม.",12000,2000),I("โต๊ะทำงาน Built-in","ชุด",9000,1500),
+   I("ตู้เก็บเอกสาร Built-in (ตู้ล่าง)","ม.",8500,1500),I("ตู้ลอยเก็บเอกสาร","ม.",6000,1200),
+   I("ตู้ Pantry บน-ล่าง พร้อมท็อป","ม.",14000,2500),I("ผนังตกแต่งลายไม้ / ติดตั้งจอ","ตร.ม.",2800,700),
+   I("ชั้นวางโบรชัวร์","ชุด",4500,500)]},
+  {name:"งานเฟอร์นิเจอร์ลอยตัว",items:[
+   I("เก้าอี้พนักงาน","ตัว",3500,0),I("เก้าอี้ลูกค้า","ตัว",2500,0),I("เก้าอี้ผู้จัดการ","ตัว",8000,0),
+   I("เก้าอี้พักคอย","ตัว",3000,0),I("โต๊ะและเก้าอี้ห้องประชุม","ชุด",35000,0),I("โต๊ะและเก้าอี้ Pantry","ชุด",12000,0)]},
+  {name:"รายการอื่นๆ",items:[I("ตู้นิรภัย","ชุด",45000,2000)]}]},
+ {name:"งานระบบไฟฟ้าและสื่อสาร",short:"ไฟฟ้า",subs:[
+  {name:"ระบบไฟฟ้า",items:[
+   I("ตู้ไฟฟ้าย่อย (Load Center) พร้อมเบรกเกอร์","ชุด",9000,2500),I("สายเมนและท่อร้อยสาย","เหมา",0,0),
+   I("จุดไฟแสงสว่าง เดินสายในท่อ","จุด",450,350),I("จุดเต้ารับคู่มีกราวด์","จุด",550,400),
+   I("โคมดาวน์ไลท์ LED 12W","ชุด",450,150),I("โคม LED Panel 60×60 ซม.","ชุด",1200,250),
+   I("ไฟ LED strip ซ่อนฝ้า พร้อม driver","ม.",250,120),I("ไฟฉุกเฉิน / ป้ายทางออก","ชุด",1800,300)]},
+  {name:"ระบบสื่อสารและความปลอดภัย",items:[
+   I("จุด LAN / โทรศัพท์ สาย CAT6","จุด",900,500),I("ตู้ Rack พร้อม Switch","ชุด",12000,2000),
+   I("กล้องวงจรปิด พร้อมเดินสาย","ชุด",2800,800),I("เครื่องบันทึก CCTV + จอ","ชุด",9000,1500),
+   I("ระบบกันขโมย / แจ้งเหตุ","เหมา",0,0),I("รื้อถอนระบบไฟฟ้าเดิม","เหมา",0,0)]}]},
+ {name:"งานระบบประปา-สุขาภิบาล",short:"ประปา",subs:[
+  {name:"ระบบประปาและสุขาภิบาล",items:[
+   I("จุดน้ำดี ท่อ PVC / PPR","จุด",900,700),I("จุดน้ำทิ้ง ท่อ PVC","จุด",900,700),I("Floor drain","ตัว",450,250),
+   I("ถังบำบัดน้ำเสียสำเร็จรูป","ถัง",15000,3000),I("ถังดักไขมัน","ถัง",2500,800),
+   I("ถังเก็บน้ำ 1,500 ลิตร","ถัง",6000,1000),I("ปั๊มน้ำอัตโนมัติ","ชุด",6500,1000),I("รื้อถอนระบบประปาเดิม","เหมา",0,0)]}]},
+ {name:"งานระบบปรับอากาศและระบายอากาศ",short:"แอร์",subs:[
+  {name:"ระบบปรับอากาศและระบายอากาศ",items:[
+   I("เครื่องปรับอากาศติดผนัง 12,000 BTU","ชุด",15000,2500),I("เครื่องปรับอากาศติดผนัง 18,000 BTU","ชุด",21000,2500),
+   I("เครื่องปรับอากาศติดผนัง 24,000 BTU","ชุด",28000,3000),I("เครื่องปรับอากาศแบบฝังฝ้า (Cassette) 30,000 BTU","ชุด",45000,5000),
+   I("ท่อน้ำยาทองแดงพร้อมฉนวน","ม.",450,150),I("ท่อน้ำทิ้งแอร์ PVC","ม.",80,60),
+   I("พัดลมระบายอากาศ","ชุด",1500,500),I("งานท่อลมและหน้ากาก","เหมา",0,0),I("ระบบไฟฟ้าเครื่องปรับอากาศ","จุด",1800,800)]}]}
+]},
+residential:{label:"บ้าน / คอนโด",groups:[
+ {name:"งานรื้อถอนและเตรียมพื้นที่",short:"รื้อถอน",subs:[{name:"งานรื้อถอน",items:[
+   I("รื้อพื้นเดิม (กระเบื้อง / ลามิเนต)","ตร.ม.",0,120),I("รื้อผนังเดิม","ตร.ม.",0,180),I("รื้อฝ้าเพดานเดิม","ตร.ม.",0,60),
+   I("รื้อเฟอร์นิเจอร์ Built-in เดิม","เหมา",0,0),I("รื้อสุขภัณฑ์เดิม","ชุด",0,500),I("ขนย้ายเศษวัสดุทิ้ง","เที่ยว",0,2500),
+   I("ป้องกันพื้นที่ส่วนกลาง / ทางเดิน (คอนโด)","เหมา",0,0)]}]},
+ {name:"งานสถาปัตย์และผิววัสดุ",short:"สถาปัตย์",subs:[
+  {name:"งานผนัง",items:[
+   I("ผนังเบายิปซัม 12 มม. 2 ด้าน โครงเหล็กชุบสังกะสี ฉาบเรียบ","ตร.ม.",450,250),I("ผนังก่ออิฐมวลเบา ฉาบปูน","ตร.ม.",420,330),
+   I("กระเบื้องผนังห้องน้ำ","ตร.ม.",350,250),I("วอลเปเปอร์","ตร.ม.",350,80),I("ผนังตกแต่งระแนง / แผ่นไม้","ตร.ม.",1800,500),
+   I("กระจกเงาผนัง","ตร.ม.",1500,300)]},
+  {name:"งานพื้น",items:[
+   I("ปูนทรายปรับระดับ","ตร.ม.",120,120),I("กระเบื้องแกรนิตโต้ 60×60 ซม.","ตร.ม.",450,250),I("กระเบื้องลายหิน 60×120 ซม.","ตร.ม.",900,350),
+   I("พื้น SPC 5 มม.","ตร.ม.",550,120),I("พื้นไม้ลามิเนต 12 มม.","ตร.ม.",650,120),I("พื้นไม้เอ็นจิเนียร์","ตร.ม.",1800,250),
+   I("กระเบื้องพื้นห้องน้ำกันลื่น","ตร.ม.",350,250),I("กันซึมพื้นห้องน้ำ","ตร.ม.",280,150),I("บัวพื้น PVC / ไม้","ม.",90,40)]},
+  {name:"งานฝ้าเพดาน",items:[
+   I("ฝ้ายิปซัมบอร์ด 9 มม. ฉาบเรียบ","ตร.ม.",300,200),I("ฝ้ายิปซัมกันชื้น (ห้องน้ำ)","ตร.ม.",350,200),
+   I("ฝ้าหลืบซ่อนไฟ (ไม่รวมไฟ)","ม.",350,250),I("บัวฝ้า","ม.",90,40)]},
+  {name:"งานทาสี",items:[I("ทาสีผนังภายใน","ตร.ม.",45,40),I("ทาสีฝ้าเพดาน","ตร.ม.",45,45),I("ทาสีผนังภายนอก","ตร.ม.",65,45)]},
+  {name:"งานประตู-หน้าต่าง",items:[
+   I("ประตูบานไม้ HDF พร้อมวงกบและอุปกรณ์","ชุด",6500,1500),I("ประตูห้องน้ำ UPVC","ชุด",3800,1000),
+   I("ประตูบานเลื่อนกระจกกรอบอลูมิเนียม","ตร.ม.",3500,600),I("ผ้าม่าน / ม่านม้วน","ตร.ม.",800,150)]}]},
+ {name:"งานเฟอร์นิเจอร์ Built-in และลอยตัว",short:"เฟอร์นิเจอร์",subs:[
+  {name:"เฟอร์นิเจอร์ Built-in",items:[
+   I("ตู้เสื้อผ้า Built-in สูงจรดฝ้า","ม.",14000,2000),I("เคาน์เตอร์ครัวตู้ล่าง","ม.",9000,1500),I("ตู้แขวนครัว","ม.",6500,1200),
+   I("ท็อปเคาน์เตอร์ควอตซ์","ม.",7000,1000),I("ตู้ทีวี / ผนังทีวี","ม.",9000,1500),I("หัวเตียงบุผ้า / ผนังหัวเตียง","ตร.ม.",3500,700),
+   I("ตู้รองเท้า / ตู้เก็บของ","ม.",8000,1500),I("ตู้ใต้อ่างล้างหน้า","ม.",7000,1000),I("โต๊ะทำงาน Built-in","ม.",6500,1200)]},
+  {name:"เฟอร์นิเจอร์ลอยตัวและของตกแต่ง",items:[
+   I("โซฟา","ชุด",25000,0),I("โต๊ะกลาง / โต๊ะข้าง","ชุด",6000,0),I("โต๊ะอาหารพร้อมเก้าอี้","ชุด",18000,0),
+   I("เตียง","ชุด",15000,0),I("ที่นอน","ชุด",15000,0),I("พรม / ของตกแต่ง","เหมา",0,0)]}]},
+ {name:"งานระบบไฟฟ้าและแสงสว่าง",short:"ไฟฟ้า",subs:[{name:"ระบบไฟฟ้า",items:[
+   I("จุดไฟแสงสว่าง","จุด",450,350),I("จุดเต้ารับคู่มีกราวด์","จุด",550,400),I("ย้ายจุดไฟ / เต้ารับเดิม","จุด",250,350),
+   I("โคมดาวน์ไลท์ LED","ชุด",450,150),I("ไฟ LED strip ซ่อนฝ้า / ใต้ตู้","ม.",250,120),I("โคมไฟแขวน / โคมตกแต่ง","ชุด",4500,500),
+   I("จุด LAN / ทีวี","จุด",650,400),I("ตู้ไฟฟ้า / เบรกเกอร์เพิ่ม","ชุด",4500,1000)]}]},
+ {name:"งานระบบประปาและสุขภัณฑ์",short:"ประปา",subs:[{name:"ระบบประปาและสุขภัณฑ์",items:[
+   I("จุดน้ำดี / น้ำร้อน","จุด",650,600),I("จุดน้ำทิ้ง","จุด",650,600),I("ชักโครก","ชุด",6500,800),
+   I("อ่างล้างหน้าพร้อมก๊อก","ชุด",4500,800),I("ชุดฝักบัว / Rain shower","ชุด",5000,600),I("ฉากกั้นอาบน้ำกระจก","ชุด",9000,1000),
+   I("เครื่องทำน้ำอุ่น","ชุด",4500,500),I("ซิงก์ล้างจานพร้อมก๊อก","ชุด",4500,700),I("อุปกรณ์ห้องน้ำ (ราวแขวน ที่ใส่กระดาษ)","ชุด",1800,400)]}]},
+ {name:"งานระบบปรับอากาศ",short:"แอร์",subs:[{name:"ระบบปรับอากาศ",items:[
+   I("แอร์ติดผนัง 12,000 BTU พร้อมติดตั้ง","ชุด",15000,2500),I("แอร์ติดผนัง 18,000 BTU พร้อมติดตั้ง","ชุด",21000,2500),
+   I("ย้ายเครื่องปรับอากาศเดิม","ชุด",0,2500),I("ท่อน้ำยาเพิ่มพร้อมฉนวน","ม.",450,150),I("พัดลมดูดอากาศ","ชุด",1500,500)]}]}
+]}};
+
+/* ---------- state ---------- */
+const STORE="arstinla-iboq-v1",PRICES="arstinla-iboq-prices";
+const $=s=>document.querySelector(s);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmt=(n,d=2)=>num(n).toLocaleString("th-TH",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function loadPrices(){try{return JSON.parse(localStorage.getItem(PRICES)||"{}")}catch(e){return{}}}
+function fromTemplate(t,keep){
+  const book=loadPrices();
+  const groups=clone(TPL[t].groups).map(g=>({...g,subs:g.subs.map(s=>({...s,items:s.items.map(x=>{const b=book[x.name];return{...x,qty:0,...(b?{mat:b.mat,lab:b.lab,unit:b.unit||x.unit}:{})}})}))}));
+  return{tpl:t,factor:keep?keep.factor:12,vat:keep?keep.vat:true,
+    project:keep?keep.project:{title:"งานปรับปรุงอาคารและตกแต่งภายใน",client:"",location:"",by:"ARSTINLA Design"},groups};
+}
+function sample(){
+  const s=fromTemplate("commercial");
+  s.project={title:"งานปรับปรุงอาคารและตกแต่งภายใน (ตัวอย่าง)",client:"สาขาตัวอย่าง",location:"",by:"ARSTINLA Design"};
+  const set=(g,si,ii,q)=>{s.groups[g].subs[si].items[ii].qty=q};
+  set(0,0,0,5);set(0,0,1,85);set(0,0,6,3);
+  set(1,0,1,42);set(1,0,10,36);set(1,1,1,120);set(1,1,2,95);set(1,1,5,18);set(1,1,6,18);
+  set(1,2,1,60);set(1,2,3,18);set(1,3,1,1);set(1,3,2,3);set(1,3,3,2);set(1,4,1,180);set(1,4,2,120);
+  set(1,5,0,2);set(1,5,1,2);set(1,5,4,2);
+  set(2,0,0,1);set(2,0,1,1);set(2,1,0,6);set(2,1,2,4);set(2,1,4,3);set(2,2,0,6);set(2,2,1,6);set(2,2,3,8);
+  set(3,0,0,1);set(3,0,2,28);set(3,0,3,24);set(3,0,5,30);set(3,0,7,4);set(3,1,0,12);set(3,1,2,6);set(3,1,3,1);
+  set(4,0,0,6);set(4,0,1,6);set(4,0,2,4);
+  set(5,0,1,3);set(5,0,2,1);set(5,0,4,40);set(5,0,5,30);set(5,0,6,4);set(5,0,8,4);
+  return s;
+}
+let S,usingSample=false,tab=0;
+try{S=JSON.parse(localStorage.getItem(STORE)||"null")}catch(e){S=null}
+if(!S||!S.groups){S=sample();usingSample=true}
+function save(){usingSample=false;$("#sampleTag").hidden=true;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}
+
+/* ---------- compute ---------- */
+function compute(){
+  const groups=S.groups.map((g,gi)=>{
+    let mat=0,lab=0;
+    const subs=g.subs.map((s,si)=>{let sm=0,sl=0;
+      const items=s.items.map((x,ii)=>{const q=num(x.qty),m=q*num(x.mat),l=q*num(x.lab);sm+=m;sl+=l;
+        return{...x,qty:q,code:`${gi+1}.${si+1}.${ii+1}`,matAmt:m,labAmt:l,amt:m+l}});
+      mat+=sm;lab+=sl;return{name:s.name,code:`${gi+1}.${si+1}`,items,mat:sm,lab:sl,total:sm+sl}});
+    return{name:g.name,short:g.short,no:gi+1,subs,mat,lab,total:mat+lab}});
+  const base=groups.reduce((a,g)=>a+g.total,0);
+  const fac=base*num(S.factor)/100;const vat=S.vat?(base+fac)*0.07:0;
+  return{groups,base,fac,vat,grand:base+fac+vat};
+}
+
+/* ---------- render ---------- */
+function renderTabs(R){
+  $("#tabs").innerHTML=S.groups.map((g,i)=>`<button class="tab" role="tab" type="button" data-tab="${i}" aria-selected="${i===tab}">${i+1}. ${esc(g.short||g.name)}<span class="n">${R.groups[i].total?fmt(R.groups[i].total/1000,0)+"k":""}</span></button>`).join("");
+}
+function renderEditor(){
+  const g=S.groups[tab],gi=tab;
+  let h=`<div class="row" style="margin-bottom:12px"><label class="f" style="flex:1;min-width:220px">ชื่อหมวด ${gi+1}<input data-gname="${gi}" value="${esc(g.name)}"></label></div>`;
+  g.subs.forEach((s,si)=>{
+    h+=`<div class="subsec"><div class="subhead"><span class="code">${gi+1}.${si+1}</span><input data-sname="${si}" value="${esc(s.name)}" aria-label="ชื่อหัวข้อย่อย"><button class="x" type="button" data-delsub="${si}" title="ลบหัวข้อนี้">×</button></div>
+    <div class="scroll"><table class="items"><thead><tr><th>ลำดับ</th><th>รายการ / สเปก</th><th>จำนวน</th><th>หน่วย</th><th>ค่าวัสดุ/หน่วย</th><th>ค่าแรง/หน่วย</th><th class="num">รวม (บาท)</th><th></th></tr></thead><tbody>`;
+    s.items.forEach((x,ii)=>{
+      const area=/ตร\.ม\.|^ม\.$/.test(x.unit);
+      h+=`<tr data-si="${si}" data-ii="${ii}"><td class="code">${gi+1}.${si+1}.${ii+1}</td>
+      <td class="name"><textarea rows="1" data-f="name">${esc(x.name)}</textarea></td>
+      <td class="qty"><div class="qtyw"><input type="number" step="any" min="0" inputmode="decimal" data-f="qty" value="${x.qty||""}" placeholder="0">${area?`<button class="calc" type="button" data-calc title="คิดจากขนาดห้อง">⌗</button>`:""}</div></td>
+      <td class="unit"><input data-f="unit" value="${esc(x.unit)}" list="units"></td>
+      <td class="pr"><input type="number" step="any" min="0" inputmode="decimal" data-f="mat" value="${x.mat}"></td>
+      <td class="pr"><input type="number" step="any" min="0" inputmode="decimal" data-f="lab" value="${x.lab}"></td>
+      <td class="amt num" data-amt>${fmt(num(x.qty)*(num(x.mat)+num(x.lab)))}</td>
+      <td><button class="x" type="button" data-del title="ลบรายการ">×</button></td></tr>`});
+    h+=`<tr class="subt"><td></td><td colspan="5">รวม ${esc(s.name)}</td><td class="num" data-subt="${si}"></td><td></td></tr></tbody></table></div>
+    <div class="adders"><button class="btn small ghost" type="button" data-add="${si}">+ รายการว่าง</button><button class="btn small ghost" type="button" data-pick="${si}">+ จากคลัง</button></div></div>`;
+  });
+  h+=`<div class="adders" style="margin-top:18px"><button class="btn small" type="button" data-addsub>+ เพิ่มหัวข้อย่อย</button><span class="sp"></span><button class="btn small" type="button" data-clearq>ล้างจำนวนในหมวดนี้</button></div>`;
+  $("#tabBody").innerHTML=h;
+  $("#tabBody").querySelectorAll("textarea").forEach(autoGrow);
+}
+function autoGrow(t){t.style.height="auto";t.style.height=Math.max(34,t.scrollHeight+2)+"px"}
+function renderLedger(R){
+  $("#sumTotal").textContent=fmt(R.grand);
+  const kv=[["รวมค่าวัสดุและค่าแรง",R.base],[`ค่าดำเนินการและกำไร ${num(S.factor)}%`,R.fac]];
+  if(S.vat)kv.push(["VAT 7%",R.vat]);
+  $("#sumKv").innerHTML=kv.map(([k,v])=>`<span>${k}</span><span>${fmt(v)}</span>`).join("")+`<span class="g">รวมทั้งสิ้น</span><span class="g">${fmt(R.grand)}</span>`;
+  const mx=Math.max(1,...R.groups.map(g=>g.total));
+  $("#sumBars").innerHTML=R.groups.map(g=>`<div class="bar"><div class="lbl"><span>${g.no}. ${esc(g.short||g.name)}</span><span class="num">${fmt(g.total,0)}</span></div><div class="track"><div class="fill" style="width:${(g.total/mx*100).toFixed(1)}%"></div></div></div>`).join("");
+}
+function renderSheet(R){
+  const P=S.project;
+  $("#printHead").innerHTML=`<h2 style="margin-bottom:4px">บัญชีแสดงปริมาณวัสดุและราคา (BOQ)</h2><div>${esc(P.title)}${P.client?" · "+esc(P.client):""}${P.location?" · "+esc(P.location):""}</div><div style="margin-bottom:8px">ผู้เสนอราคา: ${esc(P.by)} · วันที่ ${new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"})}</div>`;
+  let h=`<thead><tr><th rowspan="2">ลำดับ</th><th rowspan="2">รายการ</th><th rowspan="2">จำนวน</th><th rowspan="2">หน่วย</th><th colspan="2">ค่าวัสดุ (บาท)</th><th colspan="2">ค่าแรงงาน (บาท)</th><th rowspan="2">รวมเป็นเงิน (บาท)</th></tr><tr><th>หน่วยละ</th><th>รวม</th><th>หน่วยละ</th><th>รวม</th></tr></thead><tbody>`;
+  R.groups.forEach(g=>{
+    h+=`<tr class="grp"><td class="c">${g.no}.0</td><td colspan="8">${esc(g.name)}</td></tr>`;
+    g.subs.forEach(s=>{const used=s.items.filter(x=>x.qty>0);if(!used.length)return;
+      h+=`<tr class="sub"><td class="c">${s.code}</td><td colspan="8">${esc(s.name)}</td></tr>`;
+      used.forEach(x=>{h+=`<tr><td class="c">${x.code}</td><td>${esc(x.name)}</td><td class="num">${fmt(x.qty,x.qty%1?2:0)}</td><td class="c">${esc(x.unit)}</td><td class="num">${fmt(x.mat)}</td><td class="num">${fmt(x.matAmt)}</td><td class="num">${fmt(x.lab)}</td><td class="num">${fmt(x.labAmt)}</td><td class="num">${fmt(x.amt)}</td></tr>`});
+      h+=`<tr class="subt"><td></td><td colspan="4" style="text-align:right">รวม ${esc(s.name)}</td><td class="num">${fmt(s.mat)}</td><td></td><td class="num">${fmt(s.lab)}</td><td class="num">${fmt(s.total)}</td></tr>`});
+    h+=`<tr class="grpt"><td></td><td colspan="4" style="text-align:right">รวมเป็นเงิน (${esc(g.name)})</td><td class="num">${fmt(g.mat)}</td><td></td><td class="num">${fmt(g.lab)}</td><td class="num">${fmt(g.total)}</td></tr>`});
+  h+=`<tr class="subt"><td></td><td colspan="7" style="text-align:right">รวมค่าวัสดุและค่าแรงงาน</td><td class="num">${fmt(R.base)}</td></tr>`;
+  h+=`<tr class="subt"><td></td><td colspan="7" style="text-align:right">ค่าดำเนินการและกำไร (Factor F) ${num(S.factor)}%</td><td class="num">${fmt(R.fac)}</td></tr>`;
+  if(S.vat)h+=`<tr class="subt"><td></td><td colspan="7" style="text-align:right">ภาษีมูลค่าเพิ่ม 7%</td><td class="num">${fmt(R.vat)}</td></tr>`;
+  h+=`<tr class="grand"><td></td><td colspan="7" style="text-align:right">รวมค่าวัสดุ ค่าแรงงาน และค่าดำเนินการเป็นเงินทั้งสิ้น</td><td class="num">${fmt(R.grand)}</td></tr></tbody>`;
+  $("#boq").innerHTML=h;
+}
+function refresh(full){
+  const R=compute();
+  renderTabs(R);
+  if(full)renderEditor();
+  const gR=R.groups[tab];
+  gR.subs.forEach((s,si)=>{const el=document.querySelector(`[data-subt="${si}"]`);if(el)el.textContent=fmt(s.total);
+    s.items.forEach((x,ii)=>{const tr=document.querySelector(`tr[data-si="${si}"][data-ii="${ii}"] [data-amt]`);if(tr)tr.textContent=fmt(x.amt)})});
+  renderLedger(R);renderSheet(R);
+}
+function renderAll(){
+  document.querySelectorAll("[data-p]").forEach(el=>el.value=S.project[el.dataset.p]||"");
+  document.querySelector("[data-s=factor]").value=S.factor;
+  document.querySelector("[data-s=vat]").checked=!!S.vat;
+  document.querySelectorAll("#segTpl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===S.tpl));
+  $("#sampleTag").hidden=!usingSample;
+  if(tab>=S.groups.length)tab=0;
+  refresh(true);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll("[data-p]").forEach(el=>el.addEventListener("input",()=>{S.project[el.dataset.p]=el.value;save();refresh()}));
+document.querySelector("[data-s=factor]").addEventListener("input",e=>{S.factor=num(e.target.value);save();refresh()});
+document.querySelector("[data-s=vat]").addEventListener("change",e=>{S.vat=e.target.checked;save();refresh()});
+$("#segTpl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.t===S.tpl&&!usingSample)return;
+  const has=S.groups.some(g=>g.subs.some(s=>s.items.some(x=>num(x.qty)>0)));
+  if(has&&!usingSample&&!confirm("เปลี่ยนแม่แบบจะล้างรายการและจำนวนที่กรอกไว้ (ข้อมูลโครงการยังอยู่) ต้องการเปลี่ยนไหม?"))return;
+  S=fromTemplate(b.dataset.t,usingSample?null:S);tab=0;save();renderAll();status("ใช้แม่แบบ "+TPL[b.dataset.t].label+" แล้ว")});
+$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=+b.dataset.tab;refresh(true)});
+const body=$("#tabBody");
+body.addEventListener("input",e=>{
+  const t=e.target,g=S.groups[tab];
+  if(t.dataset.gname!==undefined){g.name=t.value;save();refresh();return}
+  if(t.dataset.sname!==undefined){g.subs[+t.dataset.sname].name=t.value;save();refresh();return}
+  const tr=t.closest("tr[data-si]");if(!tr||!t.dataset.f)return;
+  const x=g.subs[+tr.dataset.si].items[+tr.dataset.ii];
+  x[t.dataset.f]=["qty","mat","lab"].includes(t.dataset.f)?num(t.value):t.value;
+  if(t.tagName==="TEXTAREA")autoGrow(t);
+  save();refresh();
+});
+body.addEventListener("click",e=>{
+  const g=S.groups[tab],t=e.target;
+  if(t.closest("[data-del]")){const tr=t.closest("tr");g.subs[+tr.dataset.si].items.splice(+tr.dataset.ii,1);save();refresh(true);return}
+  if(t.closest("[data-add]")){const si=+t.closest("[data-add]").dataset.add;g.subs[si].items.push(I("","ตร.ม.",0,0));g.subs[si].items.at(-1).qty=0;save();refresh(true);
+    const rows=body.querySelectorAll(`tr[data-si="${si}"]`);rows[rows.length-1]?.querySelector("textarea")?.focus();return}
+  if(t.closest("[data-pick]")){openPick(+t.closest("[data-pick]").dataset.pick);return}
+  if(t.closest("[data-delsub]")){const si=+t.closest("[data-delsub]").dataset.delsub;
+    if(g.subs[si].items.some(x=>num(x.qty)>0)&&!confirm("ลบหัวข้อ \""+g.subs[si].name+"\" และรายการทั้งหมดในหัวข้อนี้?"))return;
+    g.subs.splice(si,1);save();refresh(true);return}
+  if(t.closest("[data-addsub]")){g.subs.push({name:"หัวข้อใหม่",items:[{...I("","ตร.ม.",0,0),qty:0}]});save();refresh(true);return}
+  if(t.closest("[data-clearq]")){if(!confirm("ล้างจำนวนทุกรายการในหมวดนี้?"))return;g.subs.forEach(s=>s.items.forEach(x=>x.qty=0));save();refresh(true);return}
+  if(t.closest("[data-calc]")){const tr=t.closest("tr");openCalc(+tr.dataset.si,+tr.dataset.ii);return}
+});
+
+/* ---------- room calculator ---------- */
+let calcTarget=null;const calcMem={W:4,L:5,H:2.6,O:0,N:1,Waste:5};
+function openCalc(si,ii){
+  calcTarget={si,ii};const x=S.groups[tab].subs[si].items[ii];
+  $("#calcFor").textContent=`ใส่ให้รายการ: ${x.name||"(ไม่มีชื่อ)"} · หน่วย ${x.unit}`;
+  ["W","L","H","O","N","Waste"].forEach(k=>$("#c"+k).value=calcMem[k]);$("#cAdd").checked=false;
+  calcUpdate();$("#dlgCalc").showModal();
+}
+function calcUpdate(){
+  ["W","L","H","O","N","Waste"].forEach(k=>calcMem[k]=num($("#c"+k).value));
+  const {W,L,H,O,N,Waste}=calcMem,k=1+Waste/100,n=Math.max(1,N);
+  const per=2*(W+L);
+  const vals=[["พื้น / ฝ้า",W*L*n*k,"ตร.ม."],["ผนังรอบห้อง (หักช่องเปิด)",Math.max(0,per*H-O)*n*k,"ตร.ม."],["ความยาวรอบห้อง (บัว / ไฟหลืบ)",per*n*k,"ม."]];
+  $("#calcRes").innerHTML=vals.map(([l,v,u],i)=>`<span>${l}</span><span class="num">${fmt(v)} ${u}</span><button class="btn small primary" type="button" data-use="${i}" data-v="${v.toFixed(2)}">ใช้ค่านี้</button>`).join("");
+}
+$("#dlgCalc").addEventListener("input",calcUpdate);
+$("#calcRes").addEventListener("click",e=>{const b=e.target.closest("[data-use]");if(!b||!calcTarget)return;
+  const x=S.groups[tab].subs[calcTarget.si].items[calcTarget.ii];const v=Math.round(num(b.dataset.v)*100)/100;
+  x.qty=$("#cAdd").checked?Math.round((num(x.qty)+v)*100)/100:v;save();$("#dlgCalc").close();refresh(true)});
+
+/* ---------- pick from library ---------- */
+let pickSub=0;
+function libItems(){const all=[];Object.values(TPL).forEach(t=>t.groups.forEach(g=>g.subs.forEach(s=>s.items.forEach(x=>{if(!all.some(a=>a.name===x.name))all.push({...x,from:s.name})}))));return all}
+function openPick(si){pickSub=si;$("#pickQ").value="";renderPick();$("#dlgPick").showModal();$("#pickQ").focus()}
+function renderPick(){
+  const q=$("#pickQ").value.trim().toLowerCase(),book=loadPrices();
+  const list=libItems().filter(x=>!q||(x.name+" "+x.from).toLowerCase().includes(q)).slice(0,80);
+  $("#pickList").innerHTML=list.map((x,i)=>{const b=book[x.name]||x;return`<button type="button" data-i="${esc(x.name)}"><span>${esc(x.name)}<br><span class="u">${esc(x.from)}</span></span><span class="u">${esc(b.unit||x.unit)} · ${fmt(num(b.mat)+num(b.lab),0)}</span></button>`}).join("")||`<p class="hint">ไม่พบรายการ ลองคำอื่น หรือกด "+ รายการว่าง" แล้วพิมพ์เอง</p>`;
+}
+$("#pickQ").addEventListener("input",renderPick);
+$("#pickList").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;
+  const x=libItems().find(a=>a.name===b.dataset.i),bk=loadPrices()[x.name];
+  S.groups[tab].subs[pickSub].items.push({name:x.name,unit:bk?.unit||x.unit,mat:bk?bk.mat:x.mat,lab:bk?bk.lab:x.lab,qty:0});
+  save();$("#dlgPick").close();refresh(true);status("เพิ่ม \""+x.name+"\" แล้ว ใส่จำนวนได้เลย")});
+
+/* ---------- price book / backup ---------- */
+$("#btnSavePrices").addEventListener("click",()=>{
+  const book=loadPrices();let n=0;
+  S.groups.forEach(g=>g.subs.forEach(s=>s.items.forEach(x=>{if(!x.name)return;book[x.name]={unit:x.unit,mat:num(x.mat),lab:num(x.lab)};n++})));
+  try{localStorage.setItem(PRICES,JSON.stringify(book));status(`จำราคา ${n} รายการไว้ในเครื่องนี้แล้ว งานใหม่และรายการจากคลังจะใช้ราคานี้`)}catch(e){status("บันทึกราคาไม่ได้ในเบราว์เซอร์นี้")}
+});
+$("#btnBackup").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify({app:"arstinla-interior-boq",v:1,state:S,prices:loadPrices()},null,1)],{type:"application/json"});
+  download(blob,fileBase()+".json");status("บันทึกไฟล์งานแล้ว เปิดต่อได้จากปุ่ม \"เปิดไฟล์งาน\"");
+});
+$("#btnRestore").addEventListener("click",()=>$("#fileRestore").click());
+$("#fileRestore").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d.state||!d.state.groups)throw 0;S=d.state;
+    if(d.prices&&Object.keys(d.prices).length&&confirm("ไฟล์นี้มีราคาที่จำไว้ด้วย ต้องการนำมาใช้ในเครื่องนี้ไหม?")){try{localStorage.setItem(PRICES,JSON.stringify({...loadPrices(),...d.prices}))}catch(x){}}
+    tab=0;save();renderAll();status("เปิดไฟล์งาน "+f.name+" แล้ว")}
+  catch(x){status("ไฟล์นี้ไม่ใช่ไฟล์งานของแอปนี้")}
+  e.target.value="";
+});
+function status(m){$("#status").textContent=m}
+function fileBase(){return("BOQ-"+(S.project.client||S.project.title||"interior")).replace(/[\\/:*?"<>|]+/g,"").replace(/\s+/g,"-").slice(0,60)}
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$("#btnPrint").addEventListener("click",()=>{refresh();window.print()});
+
+/* ---------- Excel export: หน้าสรุป + ชีตตามหมวด (รูปแบบเดียวกับ BOQ งานปรับปรุงอาคาร) ---------- */
+async function buildXlsx(){
+  if(!window.ExcelJS)throw new Error("โหลดตัวสร้างไฟล์ Excel ไม่สำเร็จ ลองรีเฟรชหน้า");
+  const R=compute(),P=S.project;
+  const wb=new ExcelJS.Workbook();wb.creator=P.by||"ARSTINLA";wb.created=new Date();
+  const F={name:"Tahoma",size:10},NF="#,##0.00";
+  const thin={style:"thin",color:{argb:"FF9C978C"}},box={top:thin,left:thin,bottom:thin,right:thin};
+  const fillHead={type:"pattern",pattern:"solid",fgColor:{argb:"FFF4E5DC"}},fillGrp={type:"pattern",pattern:"solid",fgColor:{argb:"FFF3F0E8"}};
+  const page={paperSize:9,orientation:"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.4,right:.3,top:.5,bottom:.5,header:.2,footer:.2}};
+  const title=(ws,last)=>{
+    ws.mergeCells(`A1:${last}1`);ws.getCell("A1").value="บัญชีแสดงปริมาณวัสดุและราคาก่อสร้าง (BOQ)";ws.getCell("A1").font={...F,size:13,bold:true};ws.getCell("A1").alignment={horizontal:"center"};
+    ws.mergeCells(`A2:${last}2`);ws.getCell("A2").value=P.title||"";ws.getCell("A2").font={...F,size:11,bold:true};ws.getCell("A2").alignment={horizontal:"center"};
+    ws.mergeCells(`A3:${last}3`);ws.getCell("A3").value=[P.client,P.location].filter(Boolean).join("  ·  ");ws.getCell("A3").font={...F};ws.getCell("A3").alignment={horizontal:"center"};
+  };
+  const sheetName=(g)=>(`${g.no}.${g.short||g.name}`).replace(/[\\/?*[\]:]/g," ").slice(0,31);
+  const totals=[];
+  R.groups.forEach(g=>{
+    const ws=wb.addWorksheet(sheetName(g),{pageSetup:page,views:[{state:"frozen",ySplit:6}]});
+    ws.columns=[{width:8},{width:50},{width:10},{width:8},{width:12},{width:14},{width:12},{width:14},{width:16}];
+    title(ws,"I");
+    ws.getRow(5).values=["ลำดับ","รายการ","จำนวน","หน่วย","ค่าวัสดุ (บาท)","","ค่าแรงงาน (บาท)","","รวมเป็นเงิน"];
+    ws.getRow(6).values=["","","","","หน่วยละ","รวม","หน่วยละ","รวม","(บาท)"];
+    ["A","B","C","D"].forEach(c=>ws.mergeCells(`${c}5:${c}6`));ws.mergeCells("E5:F5");ws.mergeCells("G5:H5");
+    [5,6].forEach(r=>{for(let c=1;c<=9;c++){const cell=ws.getRow(r).getCell(c);cell.font={...F,bold:true};cell.fill=fillHead;cell.border=box;cell.alignment={horizontal:"center",vertical:"middle"}}});
+    const style=(row,bold,fill)=>{for(let c=1;c<=9;c++){const cell=row.getCell(c);cell.font={...F,bold:!!bold};cell.border=box;if(fill)cell.fill=fill;if([3,5,6,7,8,9].includes(c))cell.numFmt=NF}
+      row.getCell(1).alignment={horizontal:"center",vertical:"top"};row.getCell(4).alignment={horizontal:"center",vertical:"top"};row.getCell(2).alignment={wrapText:true,vertical:"top"}};
+    let r=7;const gr=ws.getRow(r);gr.getCell(1).value=g.no+".0";gr.getCell(2).value=g.name;style(gr,true,fillGrp);r++;
+    const subTot=[];
+    g.subs.forEach(s=>{
+      const sh=ws.getRow(r);sh.getCell(1).value=s.code;sh.getCell(2).value=s.name;style(sh,true);r++;
+      const first=r;
+      s.items.forEach(x=>{const row=ws.getRow(r);
+        row.getCell(1).value=x.code;row.getCell(2).value=x.name;row.getCell(3).value=x.qty||null;row.getCell(4).value=x.unit;
+        row.getCell(5).value=num(x.mat);row.getCell(6).value={formula:`C${r}*E${r}`,result:x.matAmt};
+        row.getCell(7).value=num(x.lab);row.getCell(8).value={formula:`C${r}*G${r}`,result:x.labAmt};
+        row.getCell(9).value={formula:`F${r}+H${r}`,result:x.amt};style(row);r++});
+      const last=r-1,st=ws.getRow(r);ws.mergeCells(r,2,r,5);st.getCell(2).value="รวมเป็นเงิน ("+s.name+")";
+      const has=s.items.length>0;
+      st.getCell(6).value=has?{formula:`SUM(F${first}:F${last})`,result:s.mat}:0;
+      st.getCell(8).value=has?{formula:`SUM(H${first}:H${last})`,result:s.lab}:0;
+      st.getCell(9).value=has?{formula:`SUM(I${first}:I${last})`,result:s.total}:0;
+      style(st,true);st.getCell(2).alignment={horizontal:"right"};subTot.push(r);r+=2;
+    });
+    const gt=ws.getRow(r);ws.mergeCells(r,1,r,5);gt.getCell(1).value="รวมเป็นเงิน ("+g.name+")";
+    gt.getCell(6).value={formula:subTot.map(x=>"F"+x).join("+")||"0",result:g.mat};
+    gt.getCell(8).value={formula:subTot.map(x=>"H"+x).join("+")||"0",result:g.lab};
+    gt.getCell(9).value={formula:subTot.map(x=>"I"+x).join("+")||"0",result:g.total};
+    style(gt,true,fillHead);gt.getCell(1).alignment={horizontal:"right"};
+    totals.push({g,sheet:ws.name,row:r});
+  });
+  // หน้าสรุป
+  const sm=wb.addWorksheet("สรุปรวม",{pageSetup:page});
+  wb.views=[{activeTab:0}];
+  sm.columns=[{width:8},{width:52},{width:18},{width:18},{width:20}];
+  title(sm,"E");
+  sm.getRow(5).values=["ลำดับ","รายการ","ค่าวัสดุ (บาท)","ค่าแรงงาน (บาท)","รวมเป็นเงิน (บาท)"];
+  for(let c=1;c<=5;c++){const cell=sm.getRow(5).getCell(c);cell.font={...F,bold:true};cell.fill=fillHead;cell.border=box;cell.alignment={horizontal:"center"}}
+  const st=(row,bold,fill)=>{for(let c=1;c<=5;c++){const cell=row.getCell(c);cell.font={...F,bold:!!bold};cell.border=box;if(fill)cell.fill=fill;if(c>=3)cell.numFmt=NF}row.getCell(1).alignment={horizontal:"center"}};
+  let r=6;const hr=sm.getRow(r);hr.getCell(2).value="สรุปราคา"+(P.title?" "+P.title:"");st(hr,true,fillGrp);r++;
+  const first=r;
+  totals.forEach(t=>{const row=sm.getRow(r);const q=`'${t.sheet}'`;
+    row.getCell(1).value=t.g.no+".0";row.getCell(2).value=t.g.name;
+    row.getCell(3).value={formula:`${q}!F${t.row}`,result:t.g.mat};row.getCell(4).value={formula:`${q}!H${t.row}`,result:t.g.lab};
+    row.getCell(5).value={formula:`${q}!I${t.row}`,result:t.g.total};st(row);r++});
+  const line=(label,formula,result,fill)=>{const row=sm.getRow(r);sm.mergeCells(r,1,r,4);row.getCell(1).value=label;row.getCell(5).value={formula,result};st(row,true,fill);row.getCell(1).alignment={horizontal:"right"};return r++};
+  const baseR=line("รวมเป็นเงิน",`SUM(E${first}:E${r-1})`,R.base);
+  const facR=line(`ค่าดำเนินการ และกำไร (Factor F) ${num(S.factor)}%`,`E${baseR}*${num(S.factor)}/100`,R.fac);
+  const sub2=line("รวมค่าวัสดุ ค่าแรงงาน และค่าดำเนินการ",`E${baseR}+E${facR}`,R.base+R.fac);
+  let grandF=`E${sub2}`;
+  if(S.vat){const v=line("ภาษีมูลค่าเพิ่ม 7%",`E${sub2}*0.07`,R.vat);grandF+=`+E${v}`}
+  line("รวมเป็นเงินทั้งสิ้น",grandF,R.grand,fillHead);
+  r+=3;
+  const sig=sm.getRow(r);sig.getCell(2).value="ลงชื่อ ............................................ ผู้ตรวจสอบ";sig.getCell(4).value="ลงชื่อ ............................................ ผู้เสนอราคา";sig.font=F;
+  const sig2=sm.getRow(r+1);sig2.getCell(2).value="(                                            )";sig2.getCell(4).value="( "+(P.by||"")+" )";sig2.font=F;
+  const sig3=sm.getRow(r+2);sig3.getCell(4).value="วันที่ "+new Date().toLocaleDateString("th-TH",{year:"numeric",month:"long",day:"numeric"});sig3.font=F;
+  sm.getRow(r+4).getCell(1).value="หมายเหตุ: ราคาต่อหน่วยเป็นราคาประมาณการเบื้องต้น ควรตรวจสอบกับสเปกในแบบและราคาตลาดก่อนใช้งาน";sm.getRow(r+4).font={...F,italic:true,size:9};
+  // ย้ายหน้าสรุปไปไว้หน้าแรก
+  const sheets=wb.worksheets;sm.orderNo=0;sheets.forEach((w,i)=>{if(w!==sm)w.orderNo=i+1});
+  return await wb.xlsx.writeBuffer();
+}
+async function doExport(){
+  status("กำลังสร้างไฟล์ Excel…");
+  try{const buf=await buildXlsx();download(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fileBase()+".xlsx");status("ส่งออก Excel แล้ว (หน้าสรุปรวม + ชีตแยกตามหมวด)")}
+  catch(e){console.error(e);status(e.message||"ส่งออกไม่สำเร็จ")}
+}
+$("#btnExport").addEventListener("click",doExport);$("#btnExport2").addEventListener("click",doExport);
+window.__iboq={buildXlsx,compute,get S(){return S}};
+
+const dl=document.createElement("datalist");dl.id="units";dl.innerHTML=["ตร.ม.","ม.","ชุด","จุด","ตัว","เหมา","ถัง","เที่ยว","ลบ.ม.","แผ่น","บาน"].map(u=>`<option value="${u}">`).join("");document.body.appendChild(dl);
+renderAll();
+})();
+</script>
+<script src="../shared/pwa-install.js"></script>
+</body>
+</html>
