@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App Orders — ARSTINLA Admin</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--black:#171816;--cream:#f3f0e8;--paper:#e9e5dc;--orange:#c36b48;--muted:#6b6b63;--line:rgba(23,24,22,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--black);font:15px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif}
+button,input,select{font:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding:28px 16px 64px}
+.kicker{color:var(--orange);font:600 .7rem "Space Grotesk",sans-serif;letter-spacing:.2em;text-transform:uppercase;margin:0}
+h1{font:400 clamp(2rem,5vw,3.2rem)/1.1 "Space Grotesk",sans-serif;margin:10px 0 18px;letter-spacing:-.02em}
+h2{font-size:1rem;margin:28px 0 10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--cream);border:1px solid var(--line);padding:12px}
+.bar input{padding:8px 10px;border:1px solid var(--line);background:#fff;min-width:220px;flex:1}
+.btn{padding:8px 16px;border:1px solid var(--black);background:var(--black);color:var(--cream);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--black)}
+.btn.sm{padding:4px 10px;font-size:.85rem}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.kpi div{background:var(--cream);border:1px solid var(--line);padding:12px 14px}
+.kpi b{display:block;font:500 1.6rem "Space Grotesk",sans-serif}
+.kpi span{font-size:.82rem;color:var(--muted)}
+@media(max-width:700px){.kpi{grid-template-columns:1fr 1fr}}
+.tbl{width:100%;border-collapse:collapse;background:var(--cream);border:1px solid var(--line)}
+.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:.88rem}
+.tbl th{font:600 .72rem "Space Grotesk",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:#ece8df}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.who{display:flex;gap:10px;align-items:center}
+.who img,.who .ph{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--paper);flex:none}
+.who small{display:block;color:var(--muted);font-size:.72rem;word-break:break-all}
+.tbl select,.tbl input[type=date]{padding:4px 6px;border:1px solid var(--line);background:#fff}
+.yes{color:#2e7d4f;font-weight:600}
+.scroll{overflow-x:auto}
+.msg{margin:10px 0 0;color:var(--muted);font-size:.88rem;min-height:1.4em}
+.msg.err{color:#a3341f}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:14px}
+.oc{background:var(--cream);border:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.oc .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.oc .amt{font:500 1.5rem "Space Grotesk",sans-serif}
+.oc img.slip{width:100%;max-height:420px;object-fit:contain;background:#fff;border:1px solid var(--line);cursor:zoom-in}
+.st{font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.st.review{background:#fbefd6;color:#8a5212}.st.pending{background:#ece8df;color:var(--muted)}.st.approved{background:#e2efe5;color:#2e6b45}.st.rejected{background:#f7e0da;color:#8e2f1e}
+.oc input{padding:6px 8px;border:1px solid var(--line);background:#fff}
+.btn.ok{background:#2e6b45;border-color:#2e6b45}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.seg button{padding:5px 12px;border:1px solid var(--line);background:var(--cream);cursor:pointer}
+.seg button.on{background:var(--black);color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">ARSTINLA / ADMIN</p>
+  <h1>App Orders</h1>
+  <div class="bar">
+    <input id="adminKey" type="password" placeholder="Admin Key" autocomplete="current-password">
+    <button class="btn" id="load">โหลดข้อมูล</button>
+  </div>
+  <p class="msg" id="msg">ใส่ Admin Key (ตัวเดียวกับหน้า Members) แล้วกดโหลดข้อมูล · ตรวจยอดในแอปธนาคารให้ตรงกับยอดในคำสั่งซื้อ (มีเศษสตางค์) ก่อนกดอนุมัติ</p>
+  <div id="out" hidden>
+    <div class="kpi" id="kpi"></div>
+    <div class="seg" id="seg"><button data-s="open" class="on">สลิปรอตรวจ</button><button data-s="pending">ยังไม่ส่งสลิป</button><button data-s="approved">อนุมัติแล้ว</button><button data-s="rejected">ไม่ผ่าน</button><button data-s="all">ทั้งหมด</button></div>
+    <div class="cards" id="cards"></div>
+    <h2>มอบแอปให้สมาชิก (ไม่ผ่านคำสั่งซื้อ)</h2>
+    <div class="bar"><input id="gMember" placeholder="LINE user id ของสมาชิก (ดูในหน้า Members)"><select id="gProduct"></select><button class="btn ghost" id="gift">มอบแอป</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var $=function(s){return document.querySelector(s)};
+  var KEY_NAME="ARSTINLA_ADMIN_KEY",status="open",data=null;
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+  var dt=function(s){return s?new Date(s).toLocaleString("th-TH",{day:"numeric",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}):"-"};
+  var m2=function(n){return Number(n||0).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2})};
+  var ST={pending:"ยังไม่ส่งสลิป",review:"รอตรวจสลิป",approved:"อนุมัติแล้ว",rejected:"ไม่ผ่าน"};
+  try{$("#adminKey").value=sessionStorage.getItem(KEY_NAME)||""}catch(e){}
+  function key(){return $("#adminKey").value.trim()}
+  function msg(t,err){$("#msg").textContent=t;$("#msg").className="msg"+(err?" err":"")}
+  function load(){
+    if(!key()){msg("ใส่ Admin Key ก่อน",true);return}
+    msg("กำลังโหลด…");
+    fetch("/api/admin/orders?status="+status,{headers:{"x-admin-key":key()},cache:"no-store"}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(x){
+      if(!x.ok){msg(x.j.error==="Unauthorized"?"Admin Key ไม่ถูกต้อง":"โหลดไม่สำเร็จ: "+(x.j.error||""),true);return}
+      try{sessionStorage.setItem(KEY_NAME,key())}catch(e){}
+      data=x.j;render();$("#out").hidden=false;msg("อัปเดต "+new Date().toLocaleTimeString("th-TH"));
+    }).catch(function(){msg("เชื่อมต่อไม่สำเร็จ",true)});
+  }
+  function pname(id){var p=data.products[id];return p?p.name:id}
+  function render(){
+    var n=0,t=0;(data.sales||[]).forEach(function(s){n+=s.n;t+=s.total});
+    var wait=data.orders.filter(function(o){return o.status==="review"}).length;
+    $("#kpi").innerHTML="<div><b>"+wait+"</b><span>สลิปรอตรวจ</span></div><div><b>"+n+"</b><span>ขายแล้ว (รายการ)</span></div><div><b>"+m2(t)+"</b><span>ยอดขายรวม (บาท)</span></div><div><b>"+Object.keys(data.products).length+"</b><span>แอปที่ขาย</span></div>";
+    $("#gProduct").innerHTML=Object.keys(data.products).map(function(k){return'<option value="'+k+'">'+esc(data.products[k].name)+'</option>'}).join("");
+    if(!data.orders.length){$("#cards").innerHTML='<p class="msg">ไม่มีรายการ</p>';return}
+    $("#cards").innerHTML=data.orders.map(function(o){
+      var acts=(o.status==="review"||o.status==="pending")?'<input placeholder="หมายเหตุ (ถ้าไม่ผ่าน ใส่เหตุผล)" data-note="'+o.id+'"><div style="display:flex;gap:8px"><button class="btn ok" data-act="approve" data-id="'+o.id+'">ยอดตรง อนุมัติ</button><button class="btn ghost" data-act="reject" data-id="'+o.id+'">ไม่ผ่าน</button></div>':(o.note?'<small>หมายเหตุ: '+esc(o.note)+'</small>':"");
+      return'<div class="oc"><div class="top"><div class="who">'+(o.member_picture?'<img src="'+esc(o.member_picture)+'" alt="">':'<span class="ph"></span>')+'<div>'+esc(o.member_name||"-")+'<small>'+esc(o.member_id)+'</small></div></div><span class="st '+o.status+'">'+ST[o.status]+'</span></div>'+
+        '<div><b>'+esc(pname(o.product))+'</b></div><div class="amt">'+m2(o.amount)+' บาท</div>'+
+        '<small>คำสั่งซื้อ '+esc(o.id)+' · สร้าง '+dt(o.created_at)+(o.slip_at?' · ส่งสลิป '+dt(o.slip_at):"")+(o.current_until?' · สิทธิ์เดิมถึง '+dt(o.current_until):"")+'</small>'+
+        (o.slip?'<img class="slip" src="'+o.slip+'" alt="สลิป" data-zoom>':'<small style="color:var(--muted)">ยังไม่มีสลิป</small>')+acts+'</div>'}).join("");
+  }
+  function post(body,done){
+    fetch("/api/admin/orders",{method:"POST",headers:{"x-admin-key":key(),"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(j){
+      if(!j.ok){msg("ไม่สำเร็จ: "+(j.error||""),true);return}done(j)}).catch(function(){msg("เชื่อมต่อไม่สำเร็จ",true)});
+  }
+  $("#load").addEventListener("click",load);
+  $("#adminKey").addEventListener("keydown",function(e){if(e.key==="Enter")load()});
+  $("#seg").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;status=b.dataset.s;[].forEach.call(document.querySelectorAll("#seg button"),function(x){x.classList.toggle("on",x===b)});load()});
+  $("#cards").addEventListener("click",function(e){
+    var z=e.target.closest("[data-zoom]");if(z){var w=window.open();if(w)w.document.write('<img src="'+z.src+'" style="max-width:100%">');return}
+    var b=e.target.closest("[data-act]");if(!b)return;
+    var o=data.orders.find(function(x){return x.id===b.dataset.id});var note=(document.querySelector('[data-note="'+b.dataset.id+'"]')||{}).value||"";
+    if(b.dataset.act==="approve"&&!confirm("อนุมัติ "+pname(o.product)+" ยอด "+m2(o.amount)+" บาท ให้ "+(o.member_name||"")+"?\nตรวจยอดเข้าบัญชีแล้วใช่ไหม"))return;
+    if(b.dataset.act==="reject"&&!confirm("ตั้งเป็นไม่ผ่าน และแจ้งผู้ซื้อทาง LINE?"))return;
+    b.disabled=true;post({id:o.id,action:b.dataset.act,note:note},function(){msg(b.dataset.act==="approve"?"อนุมัติแล้ว ผู้ซื้อจะได้ข้อความทาง LINE":"บันทึกแล้ว");load()});
+  });
+  $("#gift").addEventListener("click",function(){var id=$("#gMember").value.trim();if(!id){msg("ใส่ LINE user id ก่อน",true);return}
+    if(!confirm("มอบ "+pname($("#gProduct").value)+" ให้ "+id+"?"))return;
+    post({action:"gift",memberId:id,product:$("#gProduct").value},function(j){msg("มอบแอปแล้ว ใช้ได้ถึง "+(j.until?dt(j.until):"ตลอด"))})});
+  if(key())load();
+})();
+</script>
+</body>
+</html>

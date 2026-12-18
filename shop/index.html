@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ร้านแอป ARSTINLA — ซื้อแอปทีละตัว ชำระด้วย PromptPay</title>
+<meta name="description" content="แอปช่วยงานออกแบบและก่อสร้างของ ARSTINLA ซื้อแยกทีละแอป ชำระด้วย PromptPay สแกนจ่ายแล้วแนบสลิป">
+<meta name="theme-color" content="#171816">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<script src="qrcode.js"></script>
+<style>
+:root{--bg:#EFEDE8;--paper:#fff;--ink:#1E1F1C;--muted:#67665F;--line:#D5D2CA;--line2:#E7E4DD;--accent:#A65335;--accent-soft:#F4E5DC;--ok:#2E6B45;--ok-soft:#E2EFE5;--warn:#8A5212;--warn-soft:#FBEFD6;
+  --f-d:"Space Grotesk","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai",Tahoma,"Leelawadee UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--f-b);padding:24px max(16px,env(safe-area-inset-left)) 56px}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:clamp(26px,4vw,38px)}
+h2{font-size:19px}
+.eyebrow{font:600 11px var(--f-d);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.eyebrow a{color:inherit;text-decoration:none}
+header p{color:var(--muted);margin:6px 0 0;max-width:62ch}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:7px;padding:9px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn[disabled]{opacity:.5;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:15.5px}
+.price{font:600 24px var(--f-d)}
+.price small{font:500 13px var(--f-b);color:var(--muted)}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:2px 10px;font-weight:600}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.wait{background:var(--warn-soft);color:var(--warn)}
+.card .sp{flex:1}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+#checkout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+@media(max-width:760px){#checkout{grid-template-columns:1fr}#coSide{order:-1}#coSide:empty{display:none}}
+.qrbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+.qrbox .pp{background:#113566;color:#fff;font:700 15px var(--f-d);letter-spacing:.04em;padding:6px;border-radius:6px;margin-bottom:10px}
+#qr svg,#qr img{width:100%;max-width:260px;height:auto}
+.amt{font:700 30px var(--f-d);margin-top:6px}
+ol.steps{margin:10px 0 0;padding-left:20px}
+ol.steps li{margin:6px 0}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;background:var(--bg)}
+.drop:hover{border-color:var(--accent)}
+.preview{max-width:180px;max-height:240px;border-radius:8px;border:1px solid var(--line);margin-top:10px}
+.note{border-radius:8px;padding:10px 12px;font-size:14px}
+.note.ok{background:var(--ok-soft);color:var(--ok)}
+.note.wait{background:var(--warn-soft);color:var(--warn)}
+.note.err{background:#F7E0DA;color:#8E2F1E}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line2)}
+th{font-size:12px;color:var(--muted);font-weight:500}
+td.n{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-d)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow"><a href="/">ARSTINLA</a> · ร้านแอป</div>
+    <h1>ซื้อแอปทีละตัว จ่ายด้วย PromptPay</h1>
+    <p>เลือกแอปที่ต้องการ สแกน QR จ่ายตามยอด แล้วแนบสลิป เมื่อตรวจยอดแล้วระบบจะเปิดแอปให้บัญชี LINE ของคุณ และแจ้งผลทาง LINE @arstinla ใช้ได้ทุกอุปกรณ์ที่ล็อกอินด้วย LINE เดียวกัน</p>
+  </header>
+
+  <div id="msgTop"></div>
+
+  <section class="panel" id="checkoutPanel" hidden>
+    <div id="checkout">
+      <div>
+        <div class="eyebrow" id="coKind">ชำระเงิน</div>
+        <h2 id="coName" style="margin-top:4px"></h2>
+        <div class="price" id="coPrice" style="margin-top:8px"></div>
+        <div id="coBody" style="margin-top:12px"></div>
+      </div>
+      <div id="coSide"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row" style="margin-bottom:12px"><h2>แอปทั้งหมด</h2><span class="muted small" id="who"></span></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="panel" id="ordersPanel" hidden>
+    <h2 style="margin-bottom:10px">คำสั่งซื้อของฉัน</h2>
+    <div style="overflow-x:auto"><table id="orders"></table></div>
+  </section>
+
+  <p class="muted small">ราคาต่อแอปใช้ได้ 1 ปีนับจากวันที่อนุมัติ (ใจรู้ซื้อครั้งเดียวใช้ได้ตลอด) ซื้อซ้ำก่อนหมดอายุจะต่อจากวันหมดอายุเดิม · ตรวจสลิปทุกวันในเวลาทำการ ปกติภายใน 24 ชั่วโมง · สอบถาม LINE <a href="https://line.me/R/ti/p/@arstinla">@arstinla</a></p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money=n=>Number(n).toLocaleString("th-TH",{minimumFractionDigits:0,maximumFractionDigits:2});
+const money2=n=>Number(n).toLocaleString("th-TH",{minimumFractionDigits:2,maximumFractionDigits:2});
+const thDate=d=>d?new Date(d).toLocaleDateString("th-TH",{year:"numeric",month:"short",day:"numeric"}):"";
+const STATUS={pending:["รอชำระ","wait"],review:["รอตรวจสลิป","wait"],approved:["อนุมัติแล้ว","ok"],rejected:["ไม่ผ่าน","err"]};
+const q=new URLSearchParams(location.search);
+let D=null,current=q.get("app")||"",order=null,payload=null;
+
+async function load(){
+  const r=await fetch("/api/shop/products",{credentials:"same-origin",cache:"no-store"});D=await r.json();
+  render();
+}
+function term(p){return p.days?(p.days>=365?"/ ปี":`/ ${p.days} วัน`):"ซื้อครั้งเดียว"}
+function ownedText(id){if(!(id in D.owned))return"";const u=D.owned[id];return u?"ใช้ได้ถึง "+thDate(u):"ใช้ได้ตลอด"}
+function pendingOf(id){return D.orders.find(o=>o.product===id&&(o.status==="pending"||o.status==="review"))}
+function render(){
+  $("#who").textContent=D.member?`ล็อกอินเป็น ${D.member.name||"สมาชิก"}`:"";
+  if(!D.ready)$("#msgTop").innerHTML=`<div class="note wait">ระบบชำระเงินกำลังเตรียมเปิด ตอนนี้ยังสั่งซื้อไม่ได้ สอบถามได้ที่ LINE @arstinla</div>`;
+  else if(q.get("app")&&D.member&&!(current in D.owned))$("#msgTop").innerHTML=`<div class="note wait">แอปนี้ต้องซื้อก่อนใช้งาน สแกนจ่ายด้านล่างได้เลย</div>`;
+  $("#grid").innerHTML=D.products.map(p=>{
+    const own=ownedText(p.id),pend=pendingOf(p.id);
+    let act;
+    if(own)act=`<span class="tag ok">${own}</span><div class="row"><a class="btn primary" href="${p.path}">เปิดแอป →</a><button class="btn" data-buy="${p.id}">ต่ออายุ</button></div>`;
+    else if(pend)act=`<span class="tag wait">${STATUS[pend.status][0]}</span><button class="btn" data-buy="${p.id}">${pend.status==="review"?"ดูสถานะ":"ชำระเงินต่อ"}</button>`;
+    else act=`<button class="btn primary" data-buy="${p.id}" ${D.ready?"":"disabled"}>ซื้อแอปนี้</button>`;
+    return`<article class="card"><h3>${esc(p.name)}</h3><div class="price">${money(p.price)} <small>บาท ${term(p)}</small></div><div class="sp"></div>${act}</article>`}).join("");
+  if(D.orders.length){$("#ordersPanel").hidden=false;
+    $("#orders").innerHTML=`<thead><tr><th>วันที่</th><th>แอป</th><th class="n">ยอด</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>`+D.orders.map(o=>{const p=D.products.find(x=>x.id===o.product)||{name:o.product};const s=STATUS[o.status]||[o.status,""];
+      return`<tr><td>${thDate(o.created_at)}</td><td>${esc(p.name)}</td><td class="n">${money2(o.amount)}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td class="muted small">${esc(o.note||"")}</td></tr>`}).join("")+"</tbody>"}
+  if(current&&D.products.some(p=>p.id===current))showCheckout(current,false);
+}
+$("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;current=b.dataset.buy;history.replaceState(null,"","?app="+current);showCheckout(current,true)});
+
+async function showCheckout(id,scroll){
+  const p=D.products.find(x=>x.id===id);$("#checkoutPanel").hidden=false;
+  $("#coName").textContent=p.name;$("#coPrice").innerHTML=`${money(p.price)} <small>บาท ${term(p)}</small>`;
+  if(scroll)$("#checkoutPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  const side=$("#coSide"),body=$("#coBody");side.innerHTML="";
+  if(!D.member){body.innerHTML=`<p>ล็อกอินด้วย LINE ก่อนซื้อ แอปจะผูกกับบัญชี LINE นี้</p><a class="btn primary" href="/member/?next=${encodeURIComponent("/shop/?app="+id)}">ล็อกอินด้วย LINE</a>`;return}
+  if(!D.ready){body.innerHTML=`<p class="muted">ระบบชำระเงินยังไม่เปิด</p>`;return}
+  const pend=pendingOf(id);
+  if(pend&&pend.status==="review"){body.innerHTML=`<div class="note wait">ได้รับสลิปแล้ว (คำสั่งซื้อ ${esc(pend.id)} ยอด ${money2(pend.amount)} บาท) กำลังตรวจยอด เมื่ออนุมัติจะแจ้งทาง LINE และเปิดแอปให้อัตโนมัติ</div><div class="row" style="margin-top:12px"><button class="btn" id="reload">ตรวจสถานะอีกครั้ง</button><button class="btn" id="reslip">ส่งสลิปใหม่</button></div>`;
+    $("#reload").onclick=()=>load();$("#reslip").onclick=()=>startPay(id);return}
+  body.innerHTML=`<p class="muted small" style="margin:0">ระบบจะสร้างยอดเฉพาะของคำสั่งซื้อนี้ (มีเศษสตางค์) เพื่อให้ตรวจยอดได้เร็ว</p><button class="btn primary" id="go" style="margin-top:12px">ชำระเงินด้วย PromptPay</button>`;
+  $("#go").onclick=()=>startPay(id);
+  if(pend)startPay(id);
+}
+async function startPay(id){
+  const body=$("#coBody");body.innerHTML=`<p class="muted">กำลังสร้างคำสั่งซื้อ…</p>`;
+  const r=await fetch("/api/shop/order",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({product:id})});
+  const d=await r.json();
+  if(!d.ok){body.innerHTML=`<div class="note err">สร้างคำสั่งซื้อไม่ได้ (${esc(d.error)}) ลองรีเฟรชหน้า หรือติดต่อ LINE @arstinla</div>`;return}
+  order=d.order;payload=d.payload;
+  const qr=qrcode(0,"M");qr.addData(payload);qr.make();
+  $("#coSide").innerHTML=`<div class="qrbox"><div class="pp">PromptPay</div><div id="qr">${qr.createSvgTag({cellSize:6,margin:2,scalable:true})}</div><div class="muted small">สแกนจ่ายยอด</div><div class="amt">${money2(order.amount)} บาท</div>${D.payee?`<div class="small muted">ชื่อผู้รับ: ${esc(D.payee)}</div>`:""}<div class="small muted" style="margin-top:6px">คำสั่งซื้อ ${esc(order.id)}</div></div>`;
+  body.innerHTML=`<ol class="steps"><li>สแกน QR ด้วยแอปธนาคาร ยอดจะขึ้นเอง <b>${money2(order.amount)} บาท</b> (ถ้าจ่ายจากมือถือเครื่องนี้ กดค้างที่ QR เพื่อบันทึกรูป แล้วเปิดในแอปธนาคาร)</li><li>${D.payee?`ตรวจชื่อผู้รับว่าเป็น <b>${esc(D.payee)}</b> แล้วโอน`:"ตรวจชื่อผู้รับในแอปธนาคารแล้วโอน"}</li><li>แนบสลิปด้านล่าง แล้วกดส่ง</li></ol>
+  <label class="drop" style="display:block;margin-top:12px"><input type="file" id="slipFile" accept="image/*" hidden><b>แตะเพื่อเลือกรูปสลิป</b><br><span class="muted small">รูปจากแกลเลอรี หรือภาพหน้าจอสลิป</span><div id="slipPrev"></div></label>
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="sendSlip" disabled>ส่งสลิป</button><span class="muted small" id="slipMsg"></span></div>`;
+  let dataUrl=null;
+  $("#slipFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("#slipMsg").textContent="กำลังเตรียมรูป…";
+    try{dataUrl=await shrink(f);$("#slipPrev").innerHTML=`<img class="preview" src="${dataUrl}" alt="สลิป">`;$("#sendSlip").disabled=false;$("#slipMsg").textContent=""}
+    catch(x){$("#slipMsg").textContent="อ่านรูปไม่ได้ ลองรูปอื่น"}};
+  $("#sendSlip").onclick=async()=>{$("#sendSlip").disabled=true;$("#slipMsg").textContent="กำลังส่ง…";
+    const r=await fetch("/api/shop/slip",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({order:order.id,image:dataUrl})});
+    const d=await r.json().catch(()=>({ok:false,error:"network"}));
+    if(!d.ok){$("#slipMsg").textContent="ส่งไม่สำเร็จ ("+d.error+") ลองใหม่";$("#sendSlip").disabled=false;return}
+    await load();$("#checkoutPanel").scrollIntoView({behavior:"smooth",block:"start"})};
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1100/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let qy=.8,d=c.toDataURL("image/jpeg",qy);while(d.length>850000&&qy>.35){qy-=.15;d=c.toDataURL("image/jpeg",qy)}res(d)};
+  img.onerror=rej;img.src=u})}
+load().catch(()=>{$("#msgTop").innerHTML=`<div class="note err">โหลดข้อมูลร้านไม่ได้ ลองรีเฟรชหน้า</div>`});
+})();
+</script>
+</body>
+</html>
