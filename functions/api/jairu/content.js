@@ -8,6 +8,6 @@ export async function onRequestGet({ request, env }) {
   const s = await readSession(request, env);
   if (!s) return json({ error: "login_required" }, 401);
   const m = await getMember(env.MEMBERS_DB, s.sub);
-  if (!m || (tierRank(effectiveTier(m)) < tierRank("pro") && !(await hasProduct(env.MEMBERS_DB, m.id, "jairu")))) return json({ error: "pro_required" }, 403);
+  if (!m) return json({ error: "login_required" }, 401); // ตอนนี้ใจรู้ใช้ฟรีครบ 30 บท (สมาชิกที่ล็อกอิน)
   return json({ from: 8, days: PRO_DAYS });
 }

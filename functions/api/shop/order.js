@@ -1,10 +1,10 @@
 // POST /api/shop/order {product} → a pending order with its own amount (random satang) and a PromptPay QR payload.
 import { readSession, json, authConfigured, randomId } from "../../_lib/member.js";
-import { PRODUCTS, shopReady, ensureShopSchema, promptpayPayload } from "../../_lib/shop.js";
+import { PRODUCTS, shopReady, paidAppsOn, ensureShopSchema, promptpayPayload } from "../../_lib/shop.js";
 
 export async function onRequestPost({ request, env }) {
   if (!authConfigured(env)) return json({ ok: false, error: "not_configured" }, 503);
-  if (!shopReady(env)) return json({ ok: false, error: "shop_not_ready" }, 503);
+  if (!shopReady(env) || !paidAppsOn(env)) return json({ ok: false, error: "shop_not_ready" }, 503);
   const s = await readSession(request, env);
   if (!s) return json({ ok: false, error: "login_required" }, 401);
   let body;

@@ -117,19 +117,21 @@ function ownedText(id){if(!(id in D.owned))return"";const u=D.owned[id];return u
 function pendingOf(id){return D.orders.find(o=>o.product===id&&(o.status==="pending"||o.status==="review"))}
 function render(){
   $("#who").textContent=D.member?`ล็อกอินเป็น ${D.member.name||"สมาชิก"}`:"";
-  if(!D.ready)$("#msgTop").innerHTML=`<div class="note wait">ระบบชำระเงินกำลังเตรียมเปิด ตอนนี้ยังสั่งซื้อไม่ได้ สอบถามได้ที่ LINE @arstinla</div>`;
+  if(!D.paidApps){D.ready=false;$("#msgTop").innerHTML=`<div class="note ok">ตอนนี้ทุกแอปของ ARSTINLA ใช้ฟรี ไม่ต้องซื้อ กด "เปิดแอป" ได้เลย (ล็อกอินด้วย LINE)</div>`}
+  else if(!D.ready)$("#msgTop").innerHTML=`<div class="note wait">ระบบชำระเงินกำลังเตรียมเปิด ตอนนี้ยังสั่งซื้อไม่ได้ สอบถามได้ที่ LINE @arstinla</div>`;
   else if(q.get("app")&&D.member&&!(current in D.owned))$("#msgTop").innerHTML=`<div class="note wait">แอปนี้ต้องซื้อก่อนใช้งาน สแกนจ่ายด้านล่างได้เลย</div>`;
   $("#grid").innerHTML=D.products.map(p=>{
     const own=ownedText(p.id),pend=pendingOf(p.id);
     let act;
     if(own)act=`<span class="tag ok">${own}</span><div class="row"><a class="btn primary" href="${p.path}">เปิดแอป →</a><button class="btn" data-buy="${p.id}">ต่ออายุ</button></div>`;
     else if(pend)act=`<span class="tag wait">${STATUS[pend.status][0]}</span><button class="btn" data-buy="${p.id}">${pend.status==="review"?"ดูสถานะ":"ชำระเงินต่อ"}</button>`;
+    else if(!D.paidApps)act=`<span class="tag ok">ใช้ฟรี</span><a class="btn primary" href="${p.path}">เปิดแอป →</a>`;
     else act=`<button class="btn primary" data-buy="${p.id}" ${D.ready?"":"disabled"}>ซื้อแอปนี้</button>`;
-    return`<article class="card"><h3>${esc(p.name)}</h3><div class="price">${money(p.price)} <small>บาท ${term(p)}</small></div><div class="sp"></div>${act}</article>`}).join("");
+    return`<article class="card"><h3>${esc(p.name)}</h3>${D.paidApps?`<div class="price">${money(p.price)} <small>บาท ${term(p)}</small></div>`:""}<div class="sp"></div>${act}</article>`}).join("");
   if(D.orders.length){$("#ordersPanel").hidden=false;
     $("#orders").innerHTML=`<thead><tr><th>วันที่</th><th>แอป</th><th class="n">ยอด</th><th>สถานะ</th><th>หมายเหตุ</th></tr></thead><tbody>`+D.orders.map(o=>{const p=D.products.find(x=>x.id===o.product)||{name:o.product};const s=STATUS[o.status]||[o.status,""];
       return`<tr><td>${thDate(o.created_at)}</td><td>${esc(p.name)}</td><td class="n">${money2(o.amount)}</td><td><span class="tag ${s[1]}">${s[0]}</span></td><td class="muted small">${esc(o.note||"")}</td></tr>`}).join("")+"</tbody>"}
-  if(current&&D.products.some(p=>p.id===current))showCheckout(current,false);
+  if(D.paidApps&&current&&D.products.some(p=>p.id===current))showCheckout(current,false);
 }
 $("#grid").addEventListener("click",e=>{const b=e.target.closest("[data-buy]");if(!b)return;current=b.dataset.buy;history.replaceState(null,"","?app="+current);showCheckout(current,true)});
 

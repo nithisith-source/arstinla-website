@@ -367,6 +367,7 @@ function render(){
 }
 (async()=>{
   member = await getMember();
+  if(member && member.loggedIn && !member.demo) member.isPro = true; // ตอนนี้ใจรู้ใช้ฟรีครบ 30 บท
   if(member.loggedIn && (member.isPro || DEV) && !member.demo){
     try{ const r = await fetch('/api/jairu/content',{credentials:'same-origin',cache:'no-store'});
       if(r.ok){ const d = await r.json(); d.days.forEach((day,k)=>{ const n=d.from+k; DAYS[n-1] = Object.assign(day,{m:Math.floor((n-1)/5)}); }); }
@@ -374,7 +375,7 @@ function render(){
     }catch(e){ if(member.isPro) member.contentError = true; }
   }
   if(!member.loggedIn){
-    document.getElementById('app').innerHTML = `<div class="gate"><h1 class="title">ใจรู้</h1><p class="tagline">แบบฝึกเข้าใจตัวเองวันละบท 30 วัน ทำฟรี 7 วันแรก</p><p class="sub" style="margin:18px 0 22px">เข้าสู่ระบบสมาชิก ARSTINLA ด้วย LINE เพื่อเริ่มบทแรก</p><div class="row"><a class="btn" href="${LOGIN_URL}?next=${encodeURIComponent(location.pathname)}">เข้าสู่ระบบด้วย LINE</a></div></div>`;
+    document.getElementById('app').innerHTML = `<div class="gate"><h1 class="title">ใจรู้</h1><p class="tagline">แบบฝึกเข้าใจตัวเองวันละบท 30 วัน ใช้ฟรีครบทุกบท</p><p class="sub" style="margin:18px 0 22px">เข้าสู่ระบบสมาชิก ARSTINLA ด้วย LINE เพื่อเริ่มบทแรก</p><div class="row"><a class="btn" href="${LOGIN_URL}?next=${encodeURIComponent(location.pathname)}">เข้าสู่ระบบด้วย LINE</a></div></div>`;
     return;
   }
   S = load() || {start:today(), done:{}, ans:{}, mood:{}};
