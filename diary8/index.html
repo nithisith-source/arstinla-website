@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="ไดอารี่ 8 ด้าน">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#1F5FA8">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#0E2A4A">
+<title>ไดอารี่ชีวิต 8 ด้าน</title>
+<meta name="description" content="ไดอารี่รายวัน ให้คะแนนและเขียนบันทึกชีวิต 8 ด้าน">
+<style>
+@font-face{font-family:Anuphan;font-weight:400;font-display:swap;src:url(thai-400.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:400;font-display:swap;src:url(latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Anuphan;font-weight:600;font-display:swap;src:url(thai-600.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:600;font-display:swap;src:url(latin-600.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Anuphan;font-weight:700;font-display:swap;src:url(thai-700.woff2) format('woff2');unicode-range:U+0E00-0E7F,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;font-weight:700;font-display:swap;src:url(latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{color-scheme:light dark;--desk:light-dark(#1F5FA8,#0E2A4A);--paper:light-dark(#fff,#17202C);--ink:light-dark(#1B2433,#E9EEF5);--soft:light-dark(#4A5464,#AEB9C8);--line:light-dark(#C3CAD5,#3A4757);--ring:light-dark(#78828F,#75859A);--on:light-dark(#fff,#111A25);
+--c0:light-dark(#2F7D4F,#6CC08F);--c1:light-dark(#7A4E9E,#B794DB);--c2:light-dark(#C0392F,#F08A7F);--c3:light-dark(#B45309,#E89A55);--c4:light-dark(#1F5FA8,#7DB0EC);--c5:light-dark(#7A6412,#C9B25A);--c6:light-dark(#0F7480,#5BC0CC);--c7:light-dark(#A8326E,#E584B5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.6 Anuphan,'Noto Sans Thai',Thonburi,sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--c4);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--desk);color:#fff;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;max-width:680px;margin:auto}
+nav button{padding:0 14px;border-radius:22px;font-weight:600;color:#fff}
+nav button[aria-pressed=true]{background:#fff;color:#1B2433}
+nav :focus-visible{outline-color:#fff}
+#stat{margin-left:auto;font-size:14px;text-align:right;line-height:1.35}
+main{max-width:680px;margin:14px auto calc(40px + env(safe-area-inset-bottom));padding:0 12px}
+.page{position:relative;background:var(--paper);border-radius:6px 6px 14px 14px;padding:42px 18px 26px}
+.page::before{content:"";position:absolute;left:18px;right:18px;top:-10px;height:32px;background:linear-gradient(90deg,transparent 43%,var(--ink) 43% 57%,transparent 57%) 0 0/30px 100% round}
+.top{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.top h1{font-size:21px;line-height:1.35;font-weight:700;text-align:center}
+.arr{width:44px;flex:none;border-radius:50%;display:grid;place-items:center}.arr:disabled{opacity:.25;cursor:default}
+.note{margin-top:12px;padding:10px 14px;border:1px solid var(--ring);border-radius:10px;font-size:15px}
+.note button{font-weight:700;text-decoration:underline;padding:0 6px}
+#wheel{display:block;width:100%;max-width:430px;margin:8px auto 0;-webkit-tap-highlight-color:transparent}
+#wheel path{cursor:pointer}#wheel text{pointer-events:none}
+.hint{text-align:center;color:var(--soft);font-size:14px}
+fieldset{border:0;margin:0;padding:0}fieldset:disabled{opacity:.5}
+.memo{margin-top:18px;font-size:15px;color:var(--soft)}.memo b{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.f{margin-top:22px}
+label{font-weight:700;font-size:17px}
+textarea{display:block;width:100%;min-height:64px;resize:none;overflow:hidden;border:0;border-radius:0;padding:0 2px;background:linear-gradient(transparent 31px,var(--line) 31px,var(--line) 32px) 0 0/100% 32px;line-height:32px;font-size:17px;outline-offset:4px}
+textarea::placeholder{color:var(--soft);opacity:.85;font-size:15px}
+</style>
+<nav aria-label="หน้าในสมุด"><button id="tabDay" aria-pressed="true">บันทึก</button><button id="tabHist" aria-pressed="false">ย้อนหลัง</button><span id="stat" role="status">กำลังเปิดสมุด</span></nav>
+<main>
+<div class="inst" id="inst" hidden><p></p><button id="add" hidden>ติดตั้งแอป</button></div>
+<div class="page" id="vDay">
+<div class="top"><button class="arr" id="prev" aria-label="วันก่อนหน้า"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="date"></h1><button class="arr" id="next" aria-label="วันถัดไป"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="note" id="note" hidden><span></span><button id="retry">ลองใหม่</button></div>
+<fieldset id="form" disabled>
+<svg id="wheel" viewBox="0 0 430 350" role="img" aria-label="วงล้อชีวิต 8 ด้าน"></svg>
+<p class="hint">แตะในวงล้อเพื่อให้คะแนน 1 ถึง 5 แตะซ้ำเพื่อล้าง</p>
+<p class="memo" id="memo" hidden>เมื่อวานตั้งใจว่า <b></b></p>
+<div id="short"></div>
+<style>
+.a{margin-top:30px;scroll-margin-top:calc(72px + env(safe-area-inset-top));--c:var(--c0)}
+.a header{display:flex;align-items:center;gap:10px}
+.n{width:28px;height:28px;flex:none;border-radius:50%;background:var(--c);color:var(--on);display:grid;place-items:center;font-weight:700;font-size:15px}
+.pts{display:flex;margin:2px 0 4px -7px}
+.pts button{width:44px;height:44px;display:grid;place-items:center;padding:0}
+.pts i{font-style:normal;width:30px;height:30px;border-radius:50%;border:2px solid var(--c);color:var(--c);display:grid;place-items:center;font-size:14px;font-weight:700;line-height:1}
+.pts .on i{background:var(--c);color:var(--on)}
+#del{margin-top:30px;padding:0 14px;border:1px solid var(--ring);border-radius:22px;font-size:15px}
+</style>
+<div id="areas"></div>
+</fieldset>
+<button id="del" hidden>ลบบันทึกของวันนี้</button>
+</div>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 2px;margin-top:14px;text-align:center}
+.cal span{font-size:14px;color:var(--soft)}
+.cal button{padding:2px 0 4px;border-radius:10px;font-size:14px;line-height:1.4}
+.cal button:disabled{opacity:.35;cursor:default}.cal .now{font-weight:700;box-shadow:inset 0 0 0 2px var(--c4)}
+.cal svg{display:block;width:min(100%,44px);margin:auto}
+#vHist h2{font-size:19px;margin-top:30px}
+.bar{display:grid;grid-template-columns:112px minmax(0,1fr) 34px;gap:10px;align-items:center;margin-top:9px;font-size:15px}
+.bar div{height:16px;border:1px solid var(--ring);border-radius:8px;overflow:hidden}.bar div i{display:block;height:100%}
+.bar b{text-align:right}
+#q{width:100%;min-height:46px;margin-top:10px;padding:0 14px;border:1px solid var(--ring);border-radius:23px;background:var(--paper);font-size:16px}
+#list button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+#list b{display:block}#list span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;color:var(--soft);overflow-wrap:anywhere}
+.inst{background:#fff;color:#1B2433;border-radius:12px;padding:12px 16px;margin-bottom:24px;font-size:15px}.inst button,.bk button{border:1px solid var(--ring);border-radius:22px;padding:0 16px;font-weight:600;margin:10px 8px 0 0}.bk p{font-size:15px;color:var(--soft);margin-top:6px}
+.empty{margin-top:12px;color:var(--soft)}
+</style>
+<div class="page" id="vHist" hidden>
+<div class="top"><button class="arr" id="mPrev" aria-label="เดือนก่อนหน้า"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="month"></h1><button class="arr" id="mNext" aria-label="เดือนถัดไป"><svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="cal" id="cal"></div>
+<h2>คะแนนเฉลี่ยของเดือน</h2><div id="avg"></div>
+<h2>บันทึกในเดือนนี้</h2>
+<input id="q" type="search" placeholder="ค้นหาในบันทึกเดือนนี้" aria-label="ค้นหาในบันทึกเดือนนี้">
+<div id="list"></div>
+<div class="bk"><h2>สำรองข้อมูล</h2><p>บันทึกอยู่ในมือถือเครื่องนี้เท่านั้น เก็บไฟล์สำรองไว้เผื่อเปลี่ยนเครื่องหรือลบแอป</p><button id="exp">เก็บไฟล์สำรอง</button><button id="imp">นำไฟล์กลับมา</button><input id="file" type="file" accept=".json,application/json" hidden><p id="bmsg" role="status"></p></div>
+</div>
+</main>
+<script>
+/* ที่เก็บข้อมูลในเครื่อง */
+{
+const KEY='diary8-data',subs=new Set();let D={},raw='';
+const read=()=>{raw=localStorage.getItem(KEY)||'{}';try{D=JSON.parse(raw)}catch{localStorage.setItem(KEY+'-เสีย-'+Date.now(),raw);D={}}};
+read();
+const save=n=>{localStorage.setItem(KEY,JSON.stringify(n));D=n;subs.forEach(f=>f())};
+const meta={fromCache:false};
+const snap=k=>({id:k,exists:k in D,data:()=>D[k],metadata:meta});
+const query=w=>({where:(f,o,v)=>query([...w,[f,o,v]]),onSnapshot(next){const f=()=>next({docs:Object.keys(D).filter(k=>w.every(([f,o,v])=>o=='>='?D[k][f]>=v:D[k][f]<=v)).sort().map(snap),metadata:meta});subs.add(f);queueMicrotask(f);return()=>subs.delete(f)}});
+const col={...query([]),doc:k=>({get:async()=>{read();return snap(k)},set:async v=>save({...D,[k]:v}),update:async v=>save({...D,[k]:{...D[k],...v}}),delete:async()=>{read();const n={...D};delete n[k];save(n)}})};
+window.claude={use:async n=>n=='db'?{collection:()=>col}:{id:async()=>'me'}};
+addEventListener('storage',e=>{if(e.key==KEY){read();subs.forEach(f=>f())}});
+window.diary={all:()=>{read();return D},merge(x){read();const n={...D};let c=0;for(const d in x){if(!/^\d{4}-\d\d-\d\d$/.test(d)||typeof x[d]!='object'||!x[d])continue;const r={d,...n[d]};let ch=false;for(const k in x[d]){const v=x[d][k],ok=/^s[0-7]$/.test(k)?Number.isInteger(v)&&v>=0&&v<=5:/^(g|k|n|t[0-7])$/.test(k)&&typeof v=='string';if(ok&&v&&!r[k]){r[k]=v;ch=true}}if(ch){n[d]=r;c++}}save(n);return c}};
+navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const A=[['สุขภาพกาย','สุขภาพกาย','นอน กิน ขยับตัวอย่างไร'],['จิตใจและอารมณ์','จิตใจ','วันนี้รู้สึกอะไร เพราะอะไร'],['ครอบครัวและความรัก','ครอบครัว','ได้ใช้เวลากับใคร อยากขอบคุณอะไร'],['เพื่อนและสังคม','เพื่อน','ได้คุยหรือช่วยเหลือใคร'],['การงาน','การงาน','อะไรเสร็จ อะไรยังค้าง'],['การเงิน','การเงิน','รับ จ่าย และออมเท่าไร'],['การเรียนรู้และเติบโต','การเรียนรู้','ได้รู้อะไรใหม่ พลาดแล้วได้อะไร'],['ความสุขและความหมาย','ความหมาย','ช่วงไหนของวันที่รู้สึกคุ้มค่า']];
+const S=[['g','เรื่องดีของวันนี้'],['k','เรื่องที่ติดขัด'],['n','พรุ่งนี้จะทำ']];
+const TX=['g','k','n',...A.map((_,i)=>'t'+i)];
+const KEY='diary8-pending';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const at=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d||1,12)};
+const move=(s,n)=>{const d=at(s);d.setDate(d.getDate()+n);return iso(d)};
+const moveM=(m,n)=>{const d=at(m);d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)};
+const fmt=(s,o)=>at(s).toLocaleDateString('th-TH-u-ca-buddhist',o);
+const today=()=>iso(new Date());
+
+let cur=today(),seen=cur,mon=cur.slice(0,7),view='day';
+let mode='wait',col=null,busy=false,timer=0,delArm=0,wait=0;
+let serv={},pend={};
+const subs=new Map(),loaded=new Set();
+try{pend=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+
+const rec=d=>({...serv[d],...pend[d]});
+const filled=r=>TX.some(k=>r[k])||A.some((_,i)=>r['s'+i]);
+const stash=()=>{try{localStorage.setItem(KEY,JSON.stringify(pend));return true}catch{return false}};
+const stat=t=>{$('stat').textContent=t};
+const note=(t,b)=>{$('note').hidden=!t;$('note').firstElementChild.textContent=t||'';$('retry').hidden=!b};
+
+/* วงล้อ */
+const pt=(cx,cy,r,a)=>{const t=(a-90)*Math.PI/180;return (cx+r*Math.cos(t)).toFixed(1)+' '+(cy+r*Math.sin(t)).toFixed(1)};
+const seg=(cx,cy,r0,r1,i)=>{const a=i*45-22.5,b=a+45;return `M${pt(cx,cy,r0,a)}L${pt(cx,cy,r1,a)}A${r1} ${r1} 0 0 1 ${pt(cx,cy,r1,b)}L${pt(cx,cy,r0,b)}`+(r0?`A${r0} ${r0} 0 0 0 ${pt(cx,cy,r0,a)}`:'')+'Z'};
+{
+const X=215,Y=178,R=n=>n?14+n*21:0;let h='';
+A.forEach((a,i)=>{
+for(let n=1;n<=5;n++)h+=`<path data-i="${i}" data-n="${n}" d="${seg(X,Y,R(n-1),R(n),i)}" fill="var(--c${i})" fill-opacity=".13" stroke="var(--ring)"/>`;
+h+=`<path data-go="${i}" d="${seg(X,Y,119,142,i)}" fill="var(--c${i})" stroke="var(--paper)" stroke-width="3"/>`;
+const[x,y]=pt(X,Y,130.5,i*45).split(' ').map(Number),[lx,ly]=pt(X,Y,150,i*45).split(' ').map(Number);
+h+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--on)">${i+1}</text>`;
+h+=`<text x="${lx}" y="${ly+(i==0?0:i==4?14:5)}" text-anchor="${i%4==0?'middle':i<4?'start':'end'}" font-size="14" font-weight="600" fill="var(--c${i})">${a[1]}</text>`;
+});
+for(let n=1;n<=5;n++)h+=`<text data-num="${n}" x="${X}" y="${Y-(R(n-1)+R(n))/2+5-(n==1?4:0)}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${n}</text>`;
+$('wheel').innerHTML=h;
+}
+
+/* ช่องเขียน */
+$('short').innerHTML=S.map(([k,t])=>`<div class="f"><label for="x-${k}">${t}</label><textarea id="x-${k}" data-k="${k}" rows="1" maxlength="8000"></textarea></div>`).join('');
+$('areas').innerHTML=A.map((a,i)=>`<section class="a" id="a-${i}" style="--c:var(--c${i})"><header><span class="n">${i+1}</span><label for="x-t${i}">${a[0]}</label></header><div class="pts" role="group" aria-label="คะแนน ${a[0]}">${[1,2,3,4,5].map(n=>`<button type="button" data-i="${i}" data-n="${n}" aria-label="${n} คะแนน"><i>${n}</i></button>`).join('')}</div><textarea id="x-t${i}" data-k="t${i}" rows="2" maxlength="8000" placeholder="${a[2]}"></textarea></section>`).join('');
+const boxes=[...document.querySelectorAll('textarea')];
+const grow=e=>{e.style.height='auto';e.style.height=Math.max(64,Math.round(e.scrollHeight/32)*32)+'px'};
+
+function day(force){
+const r=rec(cur),t=today(),m=cur.slice(0,7);
+$('date').textContent=fmt(cur,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('next').disabled=cur>=t;
+$('form').disabled=mode=='wait'||mode=='db'&&!loaded.has(m);
+document.querySelectorAll('#wheel [data-n]').forEach(p=>p.setAttribute('fill-opacity',(r['s'+p.dataset.i]||0)>=+p.dataset.n?1:.13));
+document.querySelectorAll('[data-num]').forEach(x=>x.setAttribute('fill',(r.s0||0)>=+x.dataset.num?'var(--on)':'var(--ink)'));
+$('wheel').setAttribute('aria-label','วงล้อชีวิต '+A.map((a,i)=>a[1]+' '+(r['s'+i]||'ยังไม่ให้คะแนน')).join(', '));
+document.querySelectorAll('.pts button').forEach(b=>{const v=r['s'+b.dataset.i]||0;b.classList.toggle('on',v>=+b.dataset.n);b.setAttribute('aria-pressed',v==+b.dataset.n)});
+for(const e of boxes){const v=r[e.dataset.k]||'';if((force||e!==document.activeElement)&&e.value!==v)e.value=v;grow(e)}
+const y=rec(move(cur,-1)).n;$('memo').hidden=!y;$('memo').lastElementChild.textContent=y||'';
+$('del').hidden=!filled(r);
+if(!delArm)$('del').textContent='ลบบันทึกของวันนี้';
+}
+
+function hist(){
+const m=mon,first=at(m),n=new Date(first.getFullYear(),first.getMonth()+1,0).getDate(),t=today(),days=[];
+$('month').textContent=fmt(m+'-01',{month:'long',year:'numeric'});
+$('mNext').disabled=m>=t.slice(0,7);
+let h=['จ','อ','พ','พฤ','ศ','ส','อา'].map(x=>`<span>${x}</span>`).join('')+'<span></span>'.repeat((first.getDay()+6)%7);
+for(let i=1;i<=n;i++){
+const d=m+'-'+String(i).padStart(2,'0'),r=rec(d),f=filled(r);if(f)days.push([d,r]);
+h+=`<button data-d="${d}" ${d>t?'disabled':''} class="${d==t?'now':''}" aria-label="${fmt(d,{day:'numeric',month:'long'})}${f?' มีบันทึก':''}">${i}<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="var(--line)"/>${A.map((_,k)=>{const s=Math.min(5,Math.max(0,Number(r['s'+k])||0));return s?`<path d="${seg(20,20,0,s*3.6,k)}" fill="var(--c${k})"/>`:''}).join('')}${f&&!A.some((_,k)=>r['s'+k])?'<circle cx="20" cy="20" r="4" fill="var(--ink)"/>':''}</svg></button>`;
+}
+$('cal').innerHTML=h;
+const av=A.map((_,k)=>{const v=days.map(x=>Number(x[1]['s'+k])||0).filter(Boolean);return v.length?v.reduce((a,b)=>a+b)/v.length:0});
+$('avg').innerHTML=av.some(Boolean)?av.map((v,k)=>`<div class="bar"><span>${A[k][1]}</span><div><i style="width:${v*20}%;background:var(--c${k})"></i></div><b>${v?v.toFixed(1):'–'}</b></div>`).join(''):'<p class="empty">ยังไม่มีคะแนนในเดือนนี้ เริ่มจากแตะวงล้อในหน้าบันทึก</p>';
+list(days);
+}
+function list(days){
+const q=$('q').value.trim().toLowerCase();
+const rows=days.map(([d,r])=>[d,TX.map(k=>r[k]).filter(Boolean).map(String)]).filter(x=>!q||x[1].some(s=>s.toLowerCase().includes(q))).reverse();
+const wt=mode=='wait'||mode=='db'&&!loaded.has(mon);
+$('list').innerHTML=rows.map(([d,t])=>{const s=q?t.filter(s=>s.toLowerCase().includes(q)):t;return `<button data-d="${d}"><b>${fmt(d,{weekday:'long',day:'numeric',month:'short'})}</b><span>${esc(s.join(' / ')||'ให้คะแนนไว้ ไม่ได้เขียน')}</span></button>`}).join('')||`<p class="empty">${wt?'กำลังเปิดบันทึก':q?'ไม่พบคำนี้ในเดือนนี้':'ยังไม่มีบันทึกในเดือนนี้'}</p>`;
+}
+function draw(force){
+$('vDay').hidden=view!='day';$('vHist').hidden=view!='hist';
+$('tabDay').setAttribute('aria-pressed',view=='day');$('tabHist').setAttribute('aria-pressed',view=='hist');
+if(view=='day'){need(cur.slice(0,7));need(move(cur,-1).slice(0,7));day(force)}else{need(mon);hist()}
+}
+
+/* เก็บข้อมูล */
+function slow(){clearTimeout(wait);wait=setTimeout(()=>note('ยังเชื่อมต่อสมุดไม่ได้ กำลังลองต่อ ตรวจอินเทอร์เน็ตอีกครั้ง'),10000)}
+function need(m){
+if(mode!='db'||subs.has(m))return;
+slow();
+subs.set(m,col.where('d','>=',m+'-01').where('d','<=',m+'-31').onSnapshot(s=>{
+for(const k in serv)if(k.startsWith(m))delete serv[k];
+for(const x of s.docs)serv[x.id]={...x.data()};
+if(!s.metadata.fromCache){loaded.add(m);if([...subs.keys()].every(k=>loaded.has(k))){clearTimeout(wait);note('')}if(!Object.keys(pend).length&&!busy)stat('บันทึกแล้ว')}
+if(view=='day')day();else hist();
+},()=>{clearTimeout(wait);subs.delete(m);loaded.delete(m);note('เปิดบันทึกไม่สำเร็จ',true);if(view=='day')day()}));
+}
+function put(k,v){
+if((rec(cur)[k]??'')===v)return;
+(pend[cur]??={})[k]=v;const ok=stash();
+if(mode=='local')stat(ok?'เก็บในเครื่องนี้เท่านั้น':'เครื่องนี้เก็บข้อมูลไม่ได้');
+else{stat('กำลังบันทึก');later(900)}
+}
+const later=ms=>{clearTimeout(timer);timer=setTimeout(flush,ms)};
+async function flush(){
+if(mode!='db')return;if(busy)return later(400);
+if(!Object.keys(pend).length)return;
+busy=true;let ok=true;
+try{for(const d of Object.keys(pend)){
+const p={...pend[d]},ref=col.doc(d),s=await ref.get();
+if(s.exists)await ref.update(p);
+else{if(s.metadata.fromCache)throw 0;await ref.set({d,...p})}
+serv[d]={...serv[d],d,...p};
+for(const k in p)if(pend[d]?.[k]===p[k])delete pend[d][k];
+if(pend[d]&&!Object.keys(pend[d]).length)delete pend[d];
+stash();
+}}catch{ok=false}
+busy=false;
+if(!ok){stat('ยังไม่ได้บันทึก จะลองใหม่เอง');later(6000)}
+else if(Object.keys(pend).length)later(900);
+else stat('บันทึกแล้ว');
+}
+
+/* การกด */
+const score=(i,n)=>{put('s'+i,(rec(cur)['s'+i]||0)==n?0:n);day()};
+$('wheel').onclick=e=>{const p=e.target.dataset;if(p.go)return $('a-'+p.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});if(p.n&&!$('form').disabled)score(+p.i,+p.n)};
+$('areas').onclick=e=>{const b=e.target.closest('.pts button');if(b)score(+b.dataset.i,+b.dataset.n)};
+$('form').oninput=e=>{if(e.target.dataset.k){put(e.target.dataset.k,e.target.value);grow(e.target);$('del').hidden=!filled(rec(cur))}};
+const go=d=>{document.activeElement?.blur?.();cur=d;delArm=0;view='day';draw(true)};
+$('prev').onclick=()=>go(move(cur,-1));$('next').onclick=()=>{if(cur<today())go(move(cur,1))};
+$('mPrev').onclick=()=>{mon=moveM(mon,-1);draw()};$('mNext').onclick=()=>{mon=moveM(mon,1);draw()};
+$('tabDay').onclick=()=>{if(view=='day')go(today());else{view='day';draw(true)}};
+$('tabHist').onclick=()=>{view='hist';mon=cur.slice(0,7);draw();scrollTo(0,0)};
+$('cal').onclick=$('list').onclick=e=>{const b=e.target.closest('[data-d]');if(b&&!b.disabled){go(b.dataset.d);scrollTo(0,0)}};
+$('q').oninput=()=>hist();
+$('retry').onclick=()=>{note('');draw()};
+$('del').onclick=async()=>{
+if(!delArm){delArm=setTimeout(()=>{delArm=0;day()},4000);$('del').textContent='แตะอีกครั้งเพื่อลบถาวร';return}
+clearTimeout(delArm);delArm=0;const d=cur;
+if(mode=='db'){
+while(busy)await new Promise(r=>setTimeout(r,100));
+busy=true;
+try{await col.doc(d).delete()}catch{busy=false;stat('ลบไม่สำเร็จ ลองอีกครั้ง');return day()}
+busy=false;
+}
+delete pend[d];delete serv[d];stash();stat('ลบแล้ว');draw(true);
+};
+addEventListener('online',()=>later(0));
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden)return void flush();
+const t=today();if(t!=seen){if(cur==seen){cur=t;draw(true)}else draw();seen=t}
+});
+addEventListener('resize',()=>{if(view=='day')boxes.forEach(grow)});
+document.fonts?.ready.then(()=>boxes.forEach(grow));
+
+async function start(s){
+if(s?.cur){cur=s.cur;view=s.view;mon=s.mon;for(const d in s.pend)pend[d]={...s.pend[d],...pend[d]}}
+draw(true);slow();
+let db=null,id=null;
+try{const[a,u]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]);db=a;id=u?await u.id():null}catch{}
+clearTimeout(wait);note('');
+if(db&&id){col=db.collection('data/users/'+id);mode='db';stat('กำลังเปิดสมุด');if(Object.keys(pend).length)later(0)}
+else{mode='local';stat('เก็บในเครื่องนี้เท่านั้น');note('ยังไม่ได้เชื่อมกับบัญชี บันทึกจะอยู่ในเครื่องนี้เท่านั้น')}
+draw();
+}
+/* สำรองและติดตั้ง */
+$('exp').onclick=async()=>{
+await flush();const b=new Blob([JSON.stringify({app:'diary8',saved:today(),days:diary.all()})],{type:'application/json'}),name='diary8-'+today()+'.json',f=new File([b],name,{type:b.type});
+try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});$('bmsg').textContent='ส่งไฟล์สำรองแล้ว';return}}catch(e){if(e.name=='AbortError')return}
+const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('bmsg').textContent='เก็บไฟล์ '+name+' แล้ว';
+};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+let x;try{x=JSON.parse(await f.text())}catch{}
+if(x?.app!='diary8'||!x.days){$('bmsg').textContent='ไฟล์นี้ไม่ใช่ไฟล์สำรองของไดอารี่';return}
+try{await flush();const n=diary.merge(x.days);$('bmsg').textContent=n?'นำกลับมาแล้ว '+n+' วัน ข้อความที่มีอยู่ในเครื่องไม่ถูกทับ':'ข้อมูลในไฟล์มีครบในเครื่องแล้ว'}catch{$('bmsg').textContent='พื้นที่ในเครื่องไม่พอ นำกลับมาไม่ได้'}};
+const alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+let ask=null;
+if(!alone&&ios){$('inst').hidden=false;$('inst').firstElementChild.textContent='ติดตั้งก่อนเริ่มเขียน: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ แล้วเลือก เพิ่มไปยังหน้าจอโฮม'}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=$('add').hidden=false;$('inst').firstElementChild.textContent='ติดตั้งไว้บนหน้าจอหลัก เปิดเต็มจอและใช้ได้แม้ไม่มีเน็ต'});
+$('add').onclick=async()=>{if(!ask)return;ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+const hot=null;
+hot?.snapshot?.(()=>({cur,view,mon,pend}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body>
+</html>
