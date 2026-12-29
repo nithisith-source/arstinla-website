@@ -1,4 +1,4 @@
-// กระดานความคิดเห็นส่วนกลาง (central comment board)
+// ARSTINLA Community — central comment board (page: /community/)
 //   GET    /api/board?from=/path&limit=50&before=ISO   → posts (+ topics with counts)
 //   POST   /api/board  {body, path, title}             → new post (LINE login required)
 //   DELETE /api/board?id=…                             → hide a post (its author, the owner, or x-admin-key)
@@ -38,7 +38,7 @@ function cleanPath(p) {
   try { s = new URL(s, "https://arstinla.com").pathname + new URL(s, "https://arstinla.com").search; } catch { s = "/"; }
   if (!s.startsWith("/") || s.startsWith("//")) s = "/";
   s = s.replace(/[?&](utm_[^=&]+|fbclid|gclid)=[^&]*/g, "").replace(/\?&/, "?").replace(/\?$/, "");
-  if (s.startsWith("/board")) s = "/board/";
+  if (s.startsWith("/board") || s.startsWith("/community")) s = "/community/";
   return s.slice(0, 300);
 }
 const cleanTitle = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, MAX_TITLE);
@@ -107,7 +107,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   if (env.LINE_USER_ID && m.id !== env.LINE_USER_ID) {
     const site = new URL(request.url).origin;
     waitUntil(pushLine(env, env.LINE_USER_ID,
-      `💬 ความคิดเห็นใหม่บนกระดาน\nจาก: ${m.name || "สมาชิก"}\nหัวข้อ: ${title}\n\n${body.slice(0, 300)}\n\n${site}/board/?from=${encodeURIComponent(path)}`));
+      `💬 ความคิดเห็นใหม่ใน ARSTINLA Community\nจาก: ${m.name || "สมาชิก"}\nหัวข้อ: ${title}\n\n${body.slice(0, 300)}\n\n${site}/community/?from=${encodeURIComponent(path)}`));
   }
   return json({ ok: true, post: { id, name: m.name, picture: m.picture, body, path, title, at, mine: true } });
 }

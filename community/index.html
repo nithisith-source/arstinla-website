@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>กระดานความคิดเห็น — ARSTINLA</title>
-<meta name="description" content="กระดานความคิดเห็นส่วนกลางของ ARSTINLA แลกเปลี่ยนความคิดเห็นจากทุกบทความ เครื่องมือ และแอปในเว็บไซต์">
+<title>ARSTINLA Community — พูดคุยเรื่องบ้านและการออกแบบ</title>
+<meta name="description" content="ARSTINLA Community พื้นที่พูดคุย ถามตอบ และแลกเปลี่ยนความคิดเห็นจากทุกบทความ เครื่องมือ และแอปในเว็บไซต์ ARSTINLA">
 <meta name="theme-color" content="#171816">
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
-<link rel="canonical" href="https://www.arstinla.com/board/">
+<link rel="canonical" href="https://www.arstinla.com/community/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,8 +65,8 @@ select{max-width:100%;padding:8px 10px;border:1px solid var(--line);background:#
   <a class="back" id="backLink" href="/">← กลับ</a>
 </header>
 <main>
-  <p class="kicker">Community Board</p>
-  <h1>กระดานความคิดเห็น</h1>
+  <p class="kicker">ARSTINLA</p>
+  <h1>ARSTINLA Community</h1>
   <p class="lead">พูดคุย ถามคำถาม หรือแนะนำเรื่องบ้านและเครื่องมือของ ARSTINLA ได้ที่นี่ ทุกความคิดเห็นจะบอกว่ามาจากหน้าไหนของเว็บไซต์</p>
 
   <section class="card" aria-label="เขียนความคิดเห็น">
@@ -111,12 +111,12 @@ select{max-width:100%;padding:8px 10px;border:1px solid var(--line);background:#
   }
 
   // source banner
-  if(from && safePath(from)!=='/board/'){
+  if(from && safePath(from)!=='/community/'){
     from=safePath(from);
     $('source').hidden=false; $('srcTitle').textContent=fromTitle||from; $('srcLink').href=from;
     $('backLink').href=from; $('backLink').textContent='← กลับไปหน้าเดิม';
   } else from='';
-  $('srcClear').onclick=function(){from='';fromTitle='';$('source').hidden=true;history.replaceState(null,'','/board/');};
+  $('srcClear').onclick=function(){from='';fromTitle='';$('source').hidden=true;history.replaceState(null,'','/community/');};
 
   // login state
   fetch('/api/auth/me',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(d){
@@ -138,7 +138,7 @@ select{max-width:100%;padding:8px 10px;border:1px solid var(--line);background:#
   $('send').onclick=function(){
     if(!member)return; busy=true; update(); showMsg('');
     fetch('/api/board',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({body:$('body').value,path:from||'/board/',title:from?(fromTitle||from):'กระดานความคิดเห็น (ทั่วไป)'})})
+      body:JSON.stringify({body:$('body').value,path:from||'/community/',title:from?(fromTitle||from):'ARSTINLA Community (ทั่วไป)'})})
     .then(function(r){return r.json().then(function(d){return{s:r.status,d:d}})}).then(function(x){
       busy=false;
       if(x.d.ok){$('body').value='';update();load(true);}
@@ -152,8 +152,8 @@ select{max-width:100%;padding:8px 10px;border:1px solid var(--line);background:#
 
   function postHTML(p){
     var av=p.picture?'<img class="av" src="'+esc(p.picture)+'" alt="" loading="lazy">':'<span class="av">'+esc((p.name||'?').charAt(0))+'</span>';
-    var path=safePath(p.path), isGeneral=path==='/board/';
-    var src=isGeneral?'<span class="from"><span>กระดานความคิดเห็น (ทั่วไป)</span></span>'
+    var path=safePath(p.path), isGeneral=path==='/community/'||path==='/board/';
+    var src=isGeneral?'<span class="from"><span>ARSTINLA Community (ทั่วไป)</span></span>'
       :'<a class="from" href="'+esc(path)+'" title="ไปที่หน้าต้นทาง"><span>จาก: '+esc(p.title||path)+'</span> →</a>';
     return '<article class="post" data-id="'+esc(p.id)+'"><header>'+av+'<span class="name">'+esc(p.name||'สมาชิก')+'</span><time datetime="'+esc(p.at)+'">'+when(p.at)+'</time>'+
       (p.mine?'<button class="del" type="button">ลบ</button>':'')+'</header>'+src+'<p>'+esc(p.body)+'</p></article>';
@@ -175,7 +175,7 @@ select{max-width:100%;padding:8px 10px;border:1px solid var(--line);background:#
   function fillTopics(t){
     var sel=$('topic'),cur=filter;
     sel.innerHTML='<option value="">ทุกหัวข้อ</option>'+t.map(function(x){
-      var name=x.path==='/board/'?'กระดานความคิดเห็น (ทั่วไป)':(x.title||x.path);
+      var name=(x.path==='/community/'||x.path==='/board/')?'ARSTINLA Community (ทั่วไป)':(x.title||x.path);
       return '<option value="'+esc(x.path)+'">'+esc(name)+' ('+x.n+')</option>';}).join('');
     if(cur && !t.some(function(x){return x.path===cur})) sel.insertAdjacentHTML('beforeend','<option value="'+esc(cur)+'">'+esc(fromTitle||cur)+' (0)</option>');
     sel.value=cur;

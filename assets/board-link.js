@@ -1,10 +1,10 @@
-/* ARSTINLA — ปุ่ม "แสดงความคิดเห็น" ทุกหน้า → กระดานความคิดเห็นส่วนกลาง (/board/)
+/* ARSTINLA — ปุ่ม "แสดงความคิดเห็น" ทุกหน้า → ARSTINLA Community (/community/)
    ส่งที่อยู่หน้าและชื่อหน้าไปด้วย เพื่อให้กระดานแสดงว่าความคิดเห็นมาจากบทความหรือหัวข้อไหน */
 (function () {
   if (window.__arstBoardLink) return;
   window.__arstBoardLink = 1;
   var p = location.pathname;
-  if (/^\/(board|admin)(\/|$)/.test(p)) return;
+  if (/^\/(community|board|admin)(\/|$)/.test(p)) return;
 
   function pageTitle() {
     var t = (document.title || "").replace(/\s*[|—–-]\s*ARSTINLA.*$/i, "").trim();
@@ -13,7 +13,7 @@
     return (t || "หน้าแรก ARSTINLA").slice(0, 140);
   }
   function href() {
-    return "/board/?from=" + encodeURIComponent(location.pathname + location.search) + "&t=" + encodeURIComponent(pageTitle());
+    return "/community/?from=" + encodeURIComponent(location.pathname + location.search) + "&t=" + encodeURIComponent(pageTitle());
   }
 
   var compact = /^\/(apps|tools|gacha|village|stories\/[^/]+\/games)\//.test(p);
@@ -37,7 +37,7 @@
     a.className = "arst-board-fab" + (compact ? " compact" : "");
     a.href = href();
     a.title = "แสดงความคิดเห็นเกี่ยวกับหน้านี้";
-    a.setAttribute("aria-label", "แสดงความคิดเห็นเกี่ยวกับหน้านี้ — ไปที่กระดานความคิดเห็น");
+    a.setAttribute("aria-label", "แสดงความคิดเห็นเกี่ยวกับหน้านี้ — ไปที่ ARSTINLA Community");
     a.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
       '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4.5"/></svg><span>แสดงความคิดเห็น</span>';
