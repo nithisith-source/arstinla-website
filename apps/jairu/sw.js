@@ -1,4 +1,4 @@
-const CACHE = "arstinla-jairu-v2";
+const CACHE = "arstinla-jairu-v3";
 const CORE = ["./", "./manifest.webmanifest", "./spirit.js?v=4", "../shared/pwa-install.css", "../shared/pwa-install.js", "../shared/arstinla-member.js",
   "./art/stage0.webp?v=2", "./art/stage1.webp?v=2", "./icons/icon-192.png"];
 

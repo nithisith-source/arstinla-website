@@ -815,5 +815,6 @@ function exportDxf(){const X=new ArstinlaDXF(),size=site(),al=$("wallAlignment")
   X.download($("projectName").value||"Schematic Plan");toast("ดาวน์โหลดไฟล์ DXF แล้ว — หน่วยเมตร แยกเลเยอร์ F1/F2/…")}
 $("dxfBtn").addEventListener("click",async()=>{const allowed=await ARSTINLA_DOWNLOAD_GATE.request({tool:"ARSTINLA Schematic Planner",file:`${$("projectName").value||"Schematic Plan"} DXF`,buttonLabel:"ดาวน์โหลดไฟล์ DXF",shareText:`ดูแนวคิดผัง ${$("projectName").value||"Schematic Plan"} จาก ARSTINLA\n${location.href}`});if(allowed)exportDxf()});
 </script>
+<script src="/assets/board-link.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // Service worker: offline-first for the app shell; API calls always go to network.
-const CACHE = 'tj-shell-v2';
+const CACHE = 'tj-shell-v3';
 const SHELL = ['./', './index.html', './styles.css', './app.js', './config.js', './manifest.webmanifest',
   './privacy.html', './terms.html', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-512-maskable.png',
   '../shared/pwa-install.css', '../shared/pwa-install.js'];

@@ -202,5 +202,6 @@ $('openBtn').onclick=()=>$('fileIn').click();$('fileIn').onchange=async e=>{cons
   if(new URLSearchParams(location.search).get('from')==='massing'){try{const imp=JSON.parse(localStorage.getItem('arstinla-interior-import'));if(imp&&imp.rooms){const sameHouse=H&&H.name===imp.name;H=imp;if(!sameHouse&&objs.length&&!confirm('นำบ้านใหม่ "'+imp.name+'" เข้ามา — เก็บเฟอร์นิเจอร์เดิมไว้ด้วยไหม?'))objs=[];objs=objs.filter(o=>o.level<H.floors.length);active=Math.min(active,H.floors.length-1);save();toast('นำบ้านจาก Massing Studio เข้ามาแล้ว — เลือกเฟอร์นิเจอร์ทางซ้ายแล้วคลิกวางบนพื้น')}}catch(_){}history.replaceState(null,'',location.pathname)}
   $('empty').hidden=!!H;resize();rebuild();fit();setTool(null)})();
 </script>
+<script src="/assets/board-link.js" defer></script>
 </body>
 </html>

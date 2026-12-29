@@ -1,4 +1,4 @@
-const CACHE = "arstinla-boq-v1";
+const CACHE = "arstinla-boq-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "../shared/pwa-install.css", "../shared/pwa-install.js"];
 
 self.addEventListener("install", (event) => {

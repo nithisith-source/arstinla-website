@@ -1,4 +1,4 @@
-const CACHE = "arstinla-tangluer-v1";
+const CACHE = "arstinla-tangluer-v2";
 const SHARE = "tangluer-share";
 const CORE = ["./", "./index.html", "./slip-parse.js", "./manifest.webmanifest", "./icons/icon-192.png", "../shared/pwa-install.css", "../shared/pwa-install.js"];
 

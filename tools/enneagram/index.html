@@ -309,5 +309,6 @@ $("restartBtn").addEventListener("click",()=>{state.index=0;state.answers.fill(n
 $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(resultText());toast("คัดลอกผลลัพธ์แล้ว")}catch{toast("ไม่สามารถคัดลอกได้")}});
 $("shareBtn").addEventListener("click",async()=>{const data={title:"ARSTINLA Enneagram Compass",text:resultText(),url:`${location.origin}/tools/enneagram/`};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(resultText());toast("คัดลอกผลลัพธ์สำหรับแชร์แล้ว")}}catch(error){if(error.name!=="AbortError")toast("ไม่สามารถแชร์ได้")}});
 </script>
+<script src="/assets/board-link.js" defer></script>
 </body>
 </html>

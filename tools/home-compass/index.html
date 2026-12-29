@@ -237,5 +237,6 @@ $("resetBtn").addEventListener("click",()=>{$("compassForm").reset();currentResu
 $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(resultText(currentResult));toast("คัดลอกผลลัพธ์แล้ว")}catch{toast("ไม่สามารถคัดลอกได้")}});
 $("shareBtn").addEventListener("click",async()=>{const data={title:"ARSTINLA Home Compass",text:resultText(currentResult),url:`${location.origin}/tools/home-compass/`};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(resultText(currentResult));toast("คัดลอกผลสำหรับแชร์แล้ว")}}catch(error){if(error.name!=="AbortError")toast("ไม่สามารถแชร์ได้")}});
 </script>
+<script src="/assets/board-link.js" defer></script>
 </body>
 </html>

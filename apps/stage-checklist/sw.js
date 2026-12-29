@@ -1,4 +1,4 @@
-const CACHE = "arstinla-stage-checklist-v1";
+const CACHE = "arstinla-stage-checklist-v2";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "../shared/pwa-install.css", "../shared/pwa-install.js"];
 
 self.addEventListener("install", (event) => {

@@ -185,5 +185,6 @@ $("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 $("shareBtn").addEventListener("click",async()=>{const data={title:"ARSTINLA Color Sequence",text:readingText(),url:`${location.origin}/tools/color-sequence/`};try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(readingText());toast("คัดลอกผลสำหรับแชร์แล้ว")}}catch(error){if(error.name!=="AbortError")toast("ไม่สามารถแชร์ได้")}});
 update();
 </script>
+<script src="/assets/board-link.js" defer></script>
 </body>
 </html>
